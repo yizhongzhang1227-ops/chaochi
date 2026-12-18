@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#09161e" />
+    <title>潮尺 3.1 | 动态客流工作台</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/report.css" media="print" />
+  </head>
+  <body>
+    <svg aria-hidden="true" class="symbols">
+      <defs>
+        <symbol id="up" viewBox="0 0 24 24">
+          <path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" />
+        </symbol>
+        <symbol id="doc" viewBox="0 0 24 24">
+          <path d="M14 3H5v18h14V8l-5-5v5h5M9 13h6m-6 4h4" />
+        </symbol>
+        <symbol id="cam" viewBox="0 0 24 24">
+          <rect x="2" y="5" width="13" height="14" rx="2" />
+          <path d="M15 10l7-4v12l-7-4z" />
+        </symbol>
+        <symbol id="expand" viewBox="0 0 24 24">
+          <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+        </symbol>
+        <symbol id="run" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor" /></symbol>
+        <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4" /></symbol>
+        <symbol id="re" viewBox="0 0 24 24"><path d="M4 4v6h6m-6 0a8 8 0 1 1 0 5" /></symbol>
+        <symbol id="step" viewBox="0 0 24 24"><path d="M4 5l11 7-11 7zM19 5v14" /></symbol>
+        <symbol id="pin" viewBox="0 0 24 24">
+          <path d="M4 5h5m-5 0v5m16-5h-5m5 0v5M4 19v-5m0 5h5m11 0h-5m5 0v-5" />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="gear" viewBox="0 0 24 24">
+          <path d="M4 7h5m4 0h7M4 17h10m4 0h2" />
+          <circle cx="11" cy="7" r="2.5" />
+          <circle cx="16" cy="17" r="2.5" />
+        </symbol>
+        <symbol id="help" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9 9a3 3 0 1 1 5 2l-2 2v.5m0 3v.2" />
+        </symbol>
+      </defs>
+    </svg>
+    <div id="desk">
+      <header>
+        <div class="brand">
+          <img src="/icon.svg" width="38" height="38" alt="" /><b>潮尺</b><i>3.1</i
+          ><span>动态客流工作台</span>
+        </div>
+        <div class="headops">
+          <span class="status" id="engineStatus">加载模型中</span>
+          <button id="info" title="操作说明" aria-label="操作说明">
+            <svg><use href="#help" /></svg>
+          </button>
+          <button id="camera">
+            <svg><use href="#cam" /></svg>摄像头
+          </button>
+          <button id="report">
+            <svg><use href="#doc" /></svg>值班报告
+          </button>
+          <button id="big" title="大屏模式" aria-label="全屏">
+            <svg><use href="#expand" /></svg>
+          </button>
+          <button class="primary" id="open">
+            <svg><use href="#up" /></svg>导入素材
+          </button>
+          <input
+            type="file"
+            id="files"
+            accept="video/*,.mp4,.MP4,.mov,.MOV,.m4v,.webm,.jpg,.jpeg,.png,.webp,.bmp"
+            multiple
+            hidden
+          />
+        </div>
+      </header>
+      <main>
+        <aside class="banner" id="notice" hidden>
+          <span id="noticeText"></span><button id="dismiss">关闭</button>
+        </aside>
+        <div class="metrics">
+          <section>
+            <div class="eyebrow">区域人数 <span class="tag" id="regionTag">全画面</span></div>
+            <div class="measure">
+              <strong id="nowCount">—</strong><span>人</span><small id="peak">峰值 —</small>
+            </div>
+          </section>
+          <section>
+            <div class="eyebrow">当前密度 <span class="tag" id="areaTag">示例面积</span></div>
+            <div class="measure"><strong id="density">—</strong><span>人 / 100 m²</span></div>
+          </section>
+          <section>
+            <div class="eyebrow">过线人次 <span class="tag" id="lineTag">入口 1</span></div>
+            <div class="measure">
+              <b class="teal">进</b><strong id="plus">—</strong><b class="sky">出</b
+              ><strong id="minus">—</strong><small id="net">净流入 —</small>
+            </div>
+          </section>
+          <section id="warningBox">
+            <div class="eyebrow">即时等级 <span class="tag" id="alarmState">待检测</span></div>
+            <div class="measure">
+              <strong id="level">—</strong>
+              <div id="levelBar"></div>
+            </div>
+          </section>
+        </div>
+        <div class="workspace">
+          <div class="maincol">
+            <section class="card stream">
+              <div class="row between sourcebar">
+                <div class="row titleWrap">
+                  <span class="badge" id="sourceType">本机</span>
+                  <h2 id="source" title="">等待本地素材</h2>
+                </div>
+                <div class="row tools">
+                  <button class="mini" id="mode">
+                    <svg><use href="#gear" /></svg><span id="modeLabel">远景增强</span>
+                  </button>
+                  <button class="mini" id="zoom">
+                    <svg><use href="#pin" /></svg>放大</button
+                  ><button class="mini" id="clear" title="清空当前素材与分析状态">清空</button>
+                </div>
+              </div>
+              <div id="stage" tabindex="0" aria-label="检测画面。空格播放或暂停。拖入新文件可切换视频">
+                <div id="frame">
+                  <video muted playsinline preload="auto" id="player" disablepictureinpicture></video
+                  ><canvas id="still" hidden></canvas><canvas id="mask"></canvas>
+                </div>
+                <div id="loader">
+                  <div class="loaderMark"></div>
+                  <span id="loadText">正在载入本地模型</span>
+                </div>
+                <div id="empty" hidden>
+                  <svg><use href="#up" /></svg>
+                  <h2>拖入视频、单图或连续图片</h2>
+                  <span>请使用已获授权的素材。图像只发往本机推理服务。</span
+                  ><button id="emptyOpen" class="primary">选择文件</button>
+                </div>
+                <div class="osd" id="osd">
+                  <span class="dot"></span><span id="playLabel">就绪</span>
+                </div>
+                <div id="osdInfo"></div>
+                <div id="drawBar" hidden>
+                  <span id="drawHint"></span><button class="mini" id="undo">撤回</button
+                  ><button class="mini primary" id="finish">完成</button
+                  ><button class="mini" id="cancel">取消</button>
+                </div>
+                <div id="dropHint" hidden>松开以导入本机素材</div>
+              </div>
+              <div class="transport">
+                <button id="play" class="primary square" title="播放或暂停 [空格]" aria-label="播放">
+                  <svg><use href="#run" /></svg></button
+                ><button id="restart" class="bare" aria-label="从头重算" title="重新开始并重算">
+                  <svg><use href="#re" /></svg></button
+                ><button id="stepper" class="bare" aria-label="下一采样帧" title="下一采样帧">
+                  <svg><use href="#step" /></svg>
+                </button>
+                <time id="current">00:00</time
+                ><input
+                  id="seek"
+                  aria-label="播放位置"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step=".01"
+                  value="0"
+                /><time id="duration">00:00</time>
+                <select id="speed" title="播放速度" aria-label="播放速度">
+                  <option value=".25">0.25×</option>
+                  <option value=".5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="2">2×</option>
+                </select>
+                <button id="stopCam" class="stop" hidden>关闭摄像头</button>
+              </div>
+              <div class="row between layers">
+                <div class="row switches">
+                  <label><input id="boxes" type="checkbox" checked />检测框</label
+                  ><label><input id="ids" type="checkbox" />临时编号</label
+                  ><label><input id="trails" type="checkbox" checked />轨迹</label
+                  ><label><input id="zones" type="checkbox" checked />区域</label>
+                  <select id="heat" aria-label="热图时间范围">
+                    <option value="-1">关闭热图</option>
+                    <option value="0" selected>即时热图</option>
+                    <option value="10">近 10 秒热图</option>
+                    <option value="60">近 60 秒热图</option>
+                  </select>
+                </div>
+                <span class="dim" id="quality">等待识别</span>
+              </div>
+              <div class="row between runtime">
+                <div id="speedInfo">正在检查本机推理引擎</div>
+                <div id="lagInfo">待开始</div>
+              </div>
+            </section>
+            <section class="card history">
+              <div class="row between">
+                <div class="row">
+                  <h2>人数趋势</h2>
+                  <span id="spanInfo" class="dim">当前片段</span>
+                </div>
+                <div class="row legend">
+                  <span>历史</span><span>预计</span><b id="predNum">积累数据中</b>
+                </div>
+              </div>
+              <canvas id="chart" height="140"></canvas>
+              <div class="row between">
+                <small id="why"></small><button id="explain" class="link">预测依据</button>
+              </div>
+            </section>
+          </div>
+          <aside class="sidecol">
+            <section class="card controls">
+              <div class="tabs" id="tabs">
+                <button data-panel="zone" class="selected">区域</button
+                ><button data-panel="line">出入口</button><button data-panel="alarm">预警</button
+                ><button data-panel="run">检测</button>
+              </div>
+              <div class="panel" id="settings"></div>
+            </section>
+            <section class="card events">
+              <div class="row between">
+                <h2>事件复核 <span id="eventN" class="tag">0</span></h2>
+                <select id="filter" aria-label="事件筛选">
+                  <option value="all">全部事件</option>
+                  <option value="cut">画面切换</option>
+                  <option value="level">等级变化</option>
+                  <option value="stay">停留提示</option>
+                  <option value="flow">进出记录</option>
+                  <option value="review">人工复核</option>
+                  <option value="todo">待复核</option>
+                </select>
+              </div>
+              <div id="eventList"></div>
+              <div class="row between eventFoot">
+                <small>仅存本次会话 · 最近 500 条</small
+                ><button id="manual" class="link">人工核数</button>
+              </div>
+            </section>
+          </aside>
+        </div>
+        <footer>
+          <span id="credit">本地处理 · 不做人脸识别或身份比对 · 结果只供人工复核</span
+          ><span>Chaochi　/　Local-first</span>
+        </footer>
+      </main>
+    </div>
+    <dialog id="dialog"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <div id="printArea"></div>
+    <script src="/analytics.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

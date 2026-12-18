@@ -1,0 +1,26 @@
+{
+  "body.onnx": {
+    "urls": [
+      "https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/object_detection_yolox/object_detection_yolox_2022nov.onnx",
+      "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/object_detection_yolox/object_detection_yolox_2022nov.onnx"
+    ],
+    "size": 35858002,
+    "sha256": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063"
+  },
+  "head.onnx": {
+    "urls": [
+      "https://huggingface.co/tinylens/head-detector-small/resolve/c9ec90d7414daf7e2453577437ccd18dd392ae4d/onnx/model_quantized.onnx",
+      "https://huggingface.co/tinylens/head-detector-small/resolve/main/onnx/model_quantized.onnx"
+    ],
+    "size": 7103728,
+    "sha256": "e9e89a5620b6e1eef42eaf8379580b8c97ede0f965b77896194010fc1a2d12db"
+  },
+  "crowd.onnx": {
+    "urls": [
+      "https://huggingface.co/obendidi/dfine-s-person-ONNX/resolve/38fcc5826b3dc72e713dc8b0c1645b18589989ee/onnx/model.onnx",
+      "https://huggingface.co/obendidi/dfine-s-person-ONNX/resolve/main/onnx/model.onnx"
+    ],
+    "size": 43207852,
+    "sha256": "5c12c00ed897c8720f566ad6c7632e65ffb03088cd3c547c5373a9044b3a21c4"
+  }
+}

@@ -1,0 +1,95 @@
+@page {
+  size: A4;
+  margin: 13mm;
+}
+body {
+  margin: 0;
+  background: #fff;
+  color: #133243;
+  font:
+    11pt/1.55 "PingFang SC",
+    sans-serif;
+}
+#desk,
+dialog,
+#toast,
+.symbols,
+.noprint {
+  display: none !important;
+}
+#printArea {
+  display: block !important;
+  color: #133243;
+  background: white;
+}
+h1 {
+  font-size: 21pt;
+}
+h2 {
+  font-size: 14pt;
+  margin: 14px 0 6px;
+}
+p {
+  margin: 6px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.5pt;
+}
+th,
+td {
+  text-align: left;
+  padding: 6px;
+  border-bottom: 1px solid #b7c9d2;
+}
+th {
+  background: #e9f3f1;
+}
+tr {
+  break-inside: avoid;
+}
+small {
+  color: #426274;
+}
+thead {
+  display: table-header-group;
+}
+h2,
+h3 {
+  break-after: avoid;
+}
+
+html,
+body {
+  color-scheme: light !important;
+  background: white !important;
+  color: #17334a !important;
+}
+body::backdrop,
+dialog::backdrop {
+  display: none !important;
+  background: transparent !important;
+}
+#printArea th,
+#printArea td {
+  color: #132c42 !important;
+  border-bottom: 1px solid #d2e1e4 !important;
+  overflow-wrap: anywhere;
+}
+#printArea th {
+  font-weight: bold;
+  background: #e6f2ef !important;
+}
+#printArea h2 {
+  color: #076754;
+  margin-top: 16px;
+}
+#printArea p,
+#printArea small {
+  color: #345367;
+  overflow-wrap: anywhere;
+}
+#printArea tr {
+  break-inside: avoid;
+}

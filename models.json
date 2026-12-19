@@ -22,5 +22,156 @@
     ],
     "size": 43207852,
     "sha256": "5c12c00ed897c8720f566ad6c7632e65ffb03088cd3c547c5373a9044b3a21c4"
+  },
+  "motion-empty.npz": {
+    "size": 74164,
+    "sha256": "84000bd4e2a6b1c422d7ba78e0f4f267af81fe4cbd86a85493afb8cfc9760560",
+    "urls": [],
+    "source": "local calibration / numeric trees, no pickle",
+    "license": "noncommercial local evaluation"
+  },
+  "motion.npz": {
+    "size": 1473422,
+    "sha256": "0c42a81a0d393ce686d559a9fbaddd187888144e9c07a7b9466987514af89be7",
+    "urls": [],
+    "source": "local calibration / numeric trees, no pickle",
+    "license": "noncommercial local evaluation"
+  },
+  "nwpu-nae.onnx": {
+    "size": 42039007,
+    "sha256": "fa5f9f0e2c72a6e6bc92f9a93f7b0c53b0e1a21700c12083c1ab1cb210886ca1",
+    "urls": [],
+    "converted": true,
+    "source": "https://huggingface.co/Yiming-M/ZIP-T/resolve/bf86c151d4da95cfa897f027f29d37c31555be98/checkpoints/nwpu/best_nae.pth",
+    "sourceSHA256": "b3a4af680287634d1814277d62ce6eb1cc98b3ee21ae06eb9878b68949ac0998",
+    "license": "MIT"
+  },
+  "overhead.safetensors": {
+    "size": 1480316,
+    "sha256": "c024d7d6147cb48f51632d7e9feccc1d8a007406d82910499ece845e748c0851",
+    "urls": [],
+    "source": "local training / DroneCrowd 2020 labels, 38 sequences",
+    "license": "noncommercial local evaluation"
+  },
+  "points.safetensors": {
+    "size": 40638066,
+    "sha256": "1d0b940e3b11809379e53d75f7e14c74bbe236420c1abd6b28114abcf2287e66",
+    "urls": [],
+    "converted": true,
+    "source": "https://huggingface.co/Awiros/crowd-counting-and-localization/resolve/b5e482a0108b1a9a1051078141fedc95446eb96b/PET_Finetuned.safetensors",
+    "sourceSHA256": "ab940304e869fff4afe92dd8c2ebff798603ce18f4548e0435aa923bf4f15f39",
+    "license": "MIT"
+  },
+  "qnrf-mae.onnx": {
+    "size": 34596598,
+    "sha256": "a2e435720f25d4ee6158aafad6fadd8f661841da24e961a5166db3e831dfed37",
+    "urls": [],
+    "converted": true,
+    "source": "https://huggingface.co/Yiming-M/ZIP-T/resolve/bf86c151d4da95cfa897f027f29d37c31555be98/checkpoints/qnrf/best_mae.pth",
+    "sourceSHA256": "9f58e29c4b675f2301a2f90de52a04e6ecb971258c9e1184716a5480ca1419f2",
+    "license": "MIT"
+  },
+  "sha-nae.onnx": {
+    "size": 42041911,
+    "sha256": "5194060ee9b7bdcf632a46e634afb3fef9b7ad845e44c8f91ebd807c2cd97f44",
+    "urls": [],
+    "converted": true,
+    "source": "https://huggingface.co/Yiming-M/ZIP-T/resolve/bf86c151d4da95cfa897f027f29d37c31555be98/checkpoints/sha/best_nae.pth",
+    "sourceSHA256": "a7e56ebee128e588ac3d8ad334d82347594cdc420b8d85d74af9280559e14e40",
+    "license": "MIT"
+  },
+  "shb-mae.onnx": {
+    "size": 42038039,
+    "sha256": "155bf936de466de193fe7c91d8c3b8d8f28b1e858526d7c4fae46b9a3da3a7a2",
+    "urls": [],
+    "converted": true,
+    "source": "https://huggingface.co/Yiming-M/ZIP-T/resolve/bf86c151d4da95cfa897f027f29d37c31555be98/checkpoints/shb/best_mae.pth",
+    "sourceSHA256": "e3df1534528758f42948e38904b035a105b5ae01664f9976afb481c4608d3504",
+    "license": "MIT"
+  },
+  "sparse.npy": {
+    "size": 368,
+    "sha256": "6b325c0c3e6a4f51320b2bdbdf2dbbe8ef99e9c15f49e6ea587162f093a6fd13",
+    "urls": [],
+    "source": "local fit / OI and MIAP annotations",
+    "license": "noncommercial local evaluation"
+  },
+  "still-empty.npz": {
+    "size": 60929,
+    "sha256": "5bfd6792166187368cabaafa9be69ebab25f8b3665419fdc78fcff6f7d8094b2",
+    "urls": [],
+    "source": "local calibration / numeric trees, no pickle",
+    "license": "noncommercial local evaluation"
+  },
+  "still.npz": {
+    "size": 2137038,
+    "sha256": "23f564835b99ed6e53d6afd0544a4f7fe90feff1c1ab4805ee20a2464fd7747d",
+    "urls": [],
+    "source": "local calibration / numeric trees, no pickle",
+    "license": "noncommercial local evaluation"
+  },
+  "scene.safetensors": {
+    "size": 45030480,
+    "sha256": "3c322187f73b1aa17bab8b219f1844e3e3c277f2d450d02f42cc28b1469cf55f",
+    "urls": [],
+    "converted": true,
+    "source": "https://huggingface.co/facebook/dinov2-small/resolve/ed25f3a31f01632728cabb09d1542f84ab7b0056/model.safetensors",
+    "sourceSHA256": "ae1e99fcefd534ed978cdeb8326f08030c96e28b7a81ffcbc98a857c84d14be1",
+    "license": "Apache-2.0"
+  },
+  "presence.npz": {
+    "size": 2609,
+    "sha256": "20292340e0ca0d61204cfd2a7b024936533a1ac99ac47491617fd9b6896add1e",
+    "urls": [],
+    "source": "local training / global view check on development images",
+    "license": "noncommercial local evaluation"
+  },
+  "angle.npz": {
+    "size": 5120,
+    "sha256": "4770fc426ae9044492d47537502f6e990f4d330948292b481c378241e4e086ad",
+    "urls": [],
+    "source": "local training / global view check on development images",
+    "license": "noncommercial local evaluation"
+  },
+  "detail.npz": {
+    "size": 126212,
+    "sha256": "4adbb48469fb5e5794390f504c2d74af497d3a6c5c91d7e9f5da72a6f1df92ae",
+    "urls": [],
+    "source": "local calibration / numeric trees",
+    "license": "noncommercial local evaluation"
+  },
+  "detail-nwpu.safetensors": {
+    "size": 21018775,
+    "sha256": "e553cc939375054d03b2016ba82d522e90df2c49044d12e23eb95aa31a154759",
+    "urls": [],
+    "converted": true,
+    "source": "https://huggingface.co/Yiming-M/ZIP-T/resolve/bf86c151d4da95cfa897f027f29d37c31555be98/checkpoints/nwpu/best_nae.pth",
+    "sourceSHA256": "b3a4af680287634d1814277d62ce6eb1cc98b3ee21ae06eb9878b68949ac0998",
+    "license": "MIT"
+  },
+  "detail-qnrf.safetensors": {
+    "size": 17294214,
+    "sha256": "0b741d863027c002b2730c1729e0ceb6dfa3835ba675eb0730a9fce7cf91949a",
+    "urls": [],
+    "converted": true,
+    "source": "https://huggingface.co/Yiming-M/ZIP-T/resolve/bf86c151d4da95cfa897f027f29d37c31555be98/checkpoints/qnrf/best_mae.pth",
+    "sourceSHA256": "9f58e29c4b675f2301a2f90de52a04e6ecb971258c9e1184716a5480ca1419f2",
+    "license": "MIT"
+  },
+  "material.safetensors": {
+    "size": 16570104,
+    "sha256": "3a2001c919bdedc7f9d42ce6eebaeb5d71039153b76ba75a5f9d4f587934c951",
+    "urls": [],
+    "converted": true,
+    "source": "https://huggingface.co/wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M/resolve/a2a8c6eaa2549ad66eb7c31b85022bf58273a26c/model.safetensors",
+    "sourceSHA256": "9339ee3d736344d0ddcaa6c03edc9f89688f08caaea5401220885233da726fcc",
+    "license": "MIT"
+  },
+  "patch.npz": {
+    "size": 2036,
+    "sha256": "0bb69a9fc60b43d96e3a3f27b345efe1635e7c68da87fc94943f8f31ed56b73b",
+    "urls": [],
+    "source": "Local fit, Open Images development images and background examples, box evidence only",
+    "license": "noncommercial local evaluation"
   }
 }

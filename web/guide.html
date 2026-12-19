@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潮尺 5.1｜从街角人流到逐帧复核</title><link rel="stylesheet" href="guide.css">
+</head><body>
+<nav><div class="navin"><a href="#case" class="mark">潮尺 <i>5.1</i></a><div class="links">
+<a href="#case">现场需求</a><a href="#process">工作原理</a><a href="#frame">同帧实验</a><a href="#alert">预警依据</a><a href="#fix">排查误差</a><a href="#talk">现场讲解</a><a href="#ask">值班问答</a><a href="#newCamera">新机位</a></div><button id="print">打印</button></div></nav>
+<main><p class="boundary">以下案例与历史数据来自完整研究环境。公开源码默认启用基础检测，请导入自己的授权视频。样例跳转与增强模型需单独准备对应资源。</p>
+<section class="sheet" id="case">
+<div class="head"><b>潮尺　/　客流观察与复盘</b><span>01　现场需求</span></div>
+<h1>总人数没变，为什么还要看转角？</h1>
+<p class="intro">值班员要尽早发现哪一小段正在积人，找到能核对的画面，再请现场同事确认通行情况。看清楚变化发生在哪里，才知道下一步该问什么。</p>
+<div class="experiment scenario">
+<div class="overline"><b>街角示意</b><span>假设两块区域不重叠，共 80 人 · 非现场数据</span></div>
+<div class="two scene">
+ <div><div class="areatitle"><span>开阔等候区　400 m²</span><strong id="wideN">60 人</strong></div><svg id="field1" viewBox="0 0 400 116" role="img" aria-label="开阔区人数示意"></svg><div class="caption" id="wideInfo">每百平方米 15 人</div></div>
+ <div><div class="areatitle"><span>转角通道　50 m²</span><strong id="narrowN">20 人</strong></div><svg id="field2" viewBox="0 0 400 116" role="img" aria-label="窄通道人数示意"></svg><div class="caption" id="narrowInfo">每百平方米 40 人</div></div>
+</div>
+<div class="slab interactive"><label for="move">从开阔区走到转角</label><input type="range" id="move" min="0" max="20" step="1" value="10"><output id="moveOut">10 人</output><button data-reset="move">重置</button></div>
+<div id="caseResult" class="answer">总人数仍为 80，转角从 10 人增至 20 人。先看转角的通行空间。</div>
+</div>
+<h2>客户在哪里遇到这个问题</h2>
+
+
+<h2>从工作倒推界面 <small>下表是产品假设，需和使用者核实</small></h2>
+<table><thead><tr><th>谁在用</th><th>工作中要问什么</th><th>怎样回答</th></tr></thead><tbody>
+<tr><td>值班员</td><td>哪里开始积人，持续多久了？</td><td>把拍照区和通行带分开圈，查近期变化和持续等级。</td></tr>
+<tr><td>现场同事</td><td>屏幕里变红，现场真走不动吗？</td><td>报清位置与时段，核对可用宽度、遮挡和队伍变化。</td></tr>
+<tr><td>交接与复盘人员</td><td>何时开始，后来有没有缓解？</td><td>从事件定位首帧，固定前后画面，记录人工结论。</td></tr>
+</tbody></table>
+<div class="note"><b>拿着这张图可以怎样交接</b><p>“刚才两区合计仍是 80 人。转角从 10 人增到 20 人，等候区少了 10 人。请现场核对，队尾是否已经伸到通行带？稍后再看同一区域，记录人数和实际通行情况。”</p><p>这是一段假设对话。判断工具是否有用，可以计时看值班员定位到变化区域用了多久，再统计每小时有多少提示经复核后被排除。</p></div>
+<p class="boundary">人数、密度、通行人次都只是观察量。单幅图不能证明人群停止、发生危险或已恢复。现场处置由有权限的人员判断。</p>
+<footer><span>Chaochi · 本机分析</span><span>01　/　08</span></footer></section>
+<section class="sheet" id="process">
+<div class="head"><b>潮尺　/　从输入到输出</b><span>02　工作原理</span></div>
+<h1>一段视频，怎样变成可复核的提示？</h1>
+<p class="intro">每一步都问三件事。它拿到什么，做了什么，出了错会影响谁？先把每一个中间结果讲清，再说用到了哪个模型。</p>
+<div class="flow"><span>本机素材</span><i>→</i><span>画面与时刻</span><i>→</i><span>候选位置</span><i>→</i><span>人数与过线</span><i>→</i><span>人工复核</span></div>
+<div class="stages">
+<article><em>01</em><div><b>选范围和时间</b><p>先把“拍照等候区”和“必须通行的路口”画成两个区域，再画有方向的入口线。单图只有一个时刻，连续照片要知道拍摄顺序和间隔。面积需要现场核实。</p></div><aside>得到<br><strong>观察范围</strong></aside></article>
+<article><em>02</em><div><b>视频拆成一幅幅画面</b><p>实时查看优先拿最新一帧，忙时会跳过中间帧。研究时按文件里每幅画面应出现的时间排序，前后各走一帧。两者分别服务于及时发现和事后查证。</p></div><aside>得到<br><strong>原帧和时间</strong></aside></article>
+<article><em>03</em><div><b>分别看人体、头部和人群</b><p>先看人体框。人数少、离得远，就放大重叠分区再合并重复框。人挤在一起时，头部候选和每小格的估计人数能补充信息。</p></div><aside>得到<br><strong>位置和分布</strong></aside></article>
+<article><em>04</em><div><b>综合估计，再按区域边界分配</b><p>根据目标大小和各方法分歧自动加权，防止重复相加。密度格按选区覆盖比例计入。证据冲突时保留估计，显示待核，暂停分级。</p></div><aside>得到<br><strong>此刻人数</strong></aside></article>
+<article><em>05</em><div><b>把相邻画面里相近的框短暂连起来</b><p>用位置、大小、移动方向估计前后是否同一条轨迹。先匹配高分框，低分框只能帮助延续已有轨迹。先在一侧站稳，再越过线边缓冲带，在另一侧连续确认才记一次。</p></div><aside>得到<br><strong>进出人次</strong></aside></article>
+<article><em>06</em><div><b>把人数换成密度，把变化放到时间上</b><p>热图表示位置集中程度。人数除以可用面积，换算成每百平方米人数后分档。连续达到条件才产生事件。历史足够时，单独给出十分钟趋势参考。</p></div><aside>得到<br><strong>待核提示</strong></aside></article>
+<article><em>07</em><div><b>人来验证，再把原因留给下一班</b><p>从事件进入逐帧研究，比对前后画面，逐个点数并核对，记录漏检、重复框或边界问题。导出结果时保留模型值和人工值，原片留在本机。</p></div><aside>得到<br><strong>可查记录</strong></aside></article>
+</div>
+<div class="note"><b>一句话解释为什么进出不等于人数</b><p>假设原来有 20 人。一人进来又离开，最后还有 20 人，但进 1、出 1，净流入为 0。若只画了一条线，其他通道的进出根本没有被记录。</p></div>
+<footer><span>只在当前片段做短时位置关联　·　不做人脸或身份比对</span><span>02　/　08</span></footer></section>
+<section class="sheet" id="frame">
+<div class="head"><b>潮尺　/　动手做一次对照</b><span>03　同帧实验</span></div>
+<h1>为什么人数会比框多？</h1>
+<p class="intro">打开「换样例 → 涩谷路口 → 逐帧研究」，输入第 3 帧，时间是 00:00.080。先看「动态估算」，点「多尺度精查」，再切「远景增强」重做下面的框数实验。</p>
+<div class="jump interactive"><a data-study="?clip=crossing&amp;frame=3&amp;compare=1" target="_blank" rel="noopener noreferrer">打开第 3 帧，对照 8 种模式 ↗</a><span>需先启动本机潮尺 5.1</span></div>
+<div class="numbers"><div><small>全图加六块局部</small><strong>7 <em>次检测</em></strong></div><div><small>合并后留下</small><strong>282 <em>个候选</em></strong></div><div><small>通过 0.22 门槛</small><strong>73 <em>个框</em></strong></div><div><small>只看全图，同门槛</small><strong>5 <em>个框</em></strong></div></div>
+<div class="experiment trial">
+<div class="overline"><b>同一帧，只改检测门槛</b><span>实测分数重算 · 固定画面和区域</span></div>
+<div class="bars"><div><span>全图加局部</span><div class="track"><i id="barMulti"></i></div><strong id="multi">73</strong></div><div><span>只看全图</span><div class="track"><i id="barSingle"></i></div><strong id="single">5</strong></div></div>
+<div class="slab interactive"><label for="score">检测门槛</label><input type="range" id="score" min="5" max="90" step="1" value="22"><output id="scoreOut">0.22</output><button data-reset="score">重置</button></div>
+<div id="thresholdAnswer" class="answer">把门槛从 0.22 调到 0.54，保留的框从 73 个减少到 10 个。</div>
+</div>
+<p><b>这里最容易说错的是“多检出的人都是真的”。</b> 低门槛会接纳更多候选，也会把背景当成人。高门槛会滤掉一些误框，也可能丢掉远处的人。分数高低不能直接换算成准确率。这一帧没有人工真值，73 只能称为模型输出。</p>
+<h2>如何判断哪一种模式更合适</h2>
+<div class="two contrast"><article><b>同一瞬间的三种证据</b><p>多尺度精查估计 495 人，人体框有 28 个，头部候选有 412 个。一个人可能同时贡献框、点和局部密度，三者不能相加。</p></article><article><b>把对照做公平</b><p>先定好范围和独立参考值，再看不同方法的输出。换图时沿用相同的默认模式，不看过答案后再逐图挑选。</p></article></div>
+<h2>根据画面选择核对方法</h2>
+<table><thead><tr><th>界面选择</th><th>实际工作</th><th>留意什么</th></tr></thead><tbody>
+<tr><td>动态估算</td><td>人体框和密度图配合，识别近垂直机位。</td><td>播放时优先更新，过线可能漏计。</td></tr>
+<tr><td>多尺度精查</td><td>按画面选头部点、密度与分区人体。</td><td>建议先用它核对单张图片。</td></tr>
+<tr><td>高位俯拍</td><td>专门查从上方拍到的极小人群。</td><td>平视图请改用其他模式。</td></tr>
+<tr><td>原有五种对照</td><td>人体取框底点，头部取中心。</td><td>可试调门槛，修改不会影响主窗。</td></tr>
+</tbody></table>
+<div class="note"><b>先看哪些地方</b><p>点「框选放大复算」，拖出远处人群。比较同一区域的两次估计。待核画面保留数值，暂停自动分级。</p></div>
+<footer><span>演示数据仅用于讲解，公开仓库不包含样例媒体</span><span>03　/　08</span></footer></section>
+<section class="sheet" id="alert">
+<div class="head"><b>潮尺　/　如何读懂提示</b><span>04　预警依据</span></div>
+<h1>看到红色，先核对哪三个条件？</h1>
+<p class="intro">先问区域圈对了吗，再问可用面积准不准，最后核对人数是否持续达到约定标准。一个颜色没法替值班人员回答这三个问题。</p>
+<div class="experiment state">
+<div class="overline"><b>只改面积，人数固定为 20</b><span>课堂试算 · 非现场标准</span></div>
+<div class="formula"><span>20 人</span><i>÷</i><b id="areaN">200 m²</b><i>× 100 =</i><strong id="densityN">10</strong><span>人 / 百平方米</span></div>
+<div class="levels"><span>蓝　低于 4</span><span>黄　4 起</span><span>橙　7 起</span><span>红　10 起</span></div>
+<div class="slab interactive"><label for="area">可用地面面积</label><input type="range" id="area" min="100" max="650" step="10" value="200"><output id="areaOut">200 m²</output><button data-reset="area">重置</button></div>
+<div class="answer" id="stateAnswer">同样 20 人，200 m² 为红档，400 m² 为黄档。面积填错一倍，提示就会不同。</div>
+</div>
+<h2>四个读数要分开讲</h2>
+<table><thead><tr><th>看什么</th><th>程序怎么算</th><th>什么情况下要保留判断</th></tr></thead><tbody>
+<tr><td>热力图</td><td>把人所在的位置累积成颜色，可看即时、近 10 秒、近 60 秒。</td><td>颜色表示相对集中程度。透视使远处的点在画面上更挤。</td></tr>
+<tr><td>即时等级</td><td>按区域人数和面积计算。达到黄、橙、红起点就换档，等于起点也算。</td><td>面积未经核实或仍是示例阈值，页面标为演示。头顶位置不等于地面脚点。</td></tr>
+<tr><td>持续提示</td><td>按视频时间计时。黄、橙、红独立计算持续时间。默认达到 2 秒才升档，回落等 3 秒。可回看首次观察与确认时刻。</td><td>一帧只能报即时参考。持续时间是系统看见的时间，实际开始可能更早。</td></tr>
+<tr><td>进出与增量</td><td>近 10 秒开头和结尾各取 3 秒人数中位数。净过线只算关联线的进减出。</td><td>只覆盖一个入口，净过线不能代表所有人流。两者矛盾时先查画线和漏检。</td></tr>
+</tbody></table>
+<h2>未来十分钟，能信到什么程度？</h2>
+<p>至少观察 30 秒，且有 6 个有效的五秒段，才显示估计。系统最多回看 150 秒，先找每段中间水平，再看这些水平大致往哪个方向走。若绑定了入口且最近有至少两次通过，变化速度按人数趋势七成、净过线速度三成合成。越往后，变化幅度越收敛。</p>
+<div class="note"><b>可以说“如果最近的变化延续，人数可能继续上升”。</b><p>预测没有看到镜头外即将到达的旅游团，也不知道临时封路与天气。阴影仅表示不同情形下的参考范围。要验证预测，必须在时刻 T 留下预测，到 T 加 10 分钟再与独立计数比较。</p></div>
+<footer><span>示例门槛不得直接当作公安现场标准　·　提示需人工复核</span><span>04　/　08</span></footer></section>
+<section class="sheet" id="fix">
+<div class="head"><b>潮尺　/　定位错误</b><span>05　优化顺序</span></div>
+<h1>发现数错，先定位出错的那一步</h1>
+<p class="intro">锁定同一段素材、同一范围和同一人工答案，一次只改一个条件。用没参与调参的片段复测。如果误差没降，或者处理太慢，就退回上一个设置。</p>
+<table class="fix"><thead><tr><th>看到的现象</th><th>先查这一步</th><th>能马上做的对照</th><th>用什么验证</th></tr></thead><tbody>
+<tr><td>远处的人没框</td><td>取图和切分</td><td>固定帧号，切多尺度精查和远景增强，检查原图是否还有足够细节。</td><td>远处漏掉几人，单帧多花几毫秒。</td></tr>
+<tr><td>拥挤处只露头</td><td>检测对象</td><td>对照头部点和密度估计。单看框容易漏人，注意区域边界。</td><td>遮挡区的漏检和多算分别变多少。</td></tr>
+<tr><td>一个人两个框</td><td>去重和分数</td><td>放大检查切块接缝。试调门槛，看两个框是否都保留。都保留时查去重规则。</td><td>重复框是否减少，有没有误合并相邻两人。</td></tr>
+<tr><td>人数对，进出错</td><td>追踪和画线</td><td>逐帧看人是否走过线段。检查箭头、两侧缓冲和 2 至 4 次确认。快走时试慢放。</td><td>按方向核对每次通过的时间，分开记漏算和重复。</td></tr>
+<tr><td>人数对，颜色错</td><td>范围和面积</td><td>排除花坛、摊位等不可用地面。核对单位、阈值和持续秒数。</td><td>用刚好等于、略高、略低的案例验边界和延迟。</td></tr>
+<tr><td>报警多，现场没堵</td><td>业务口径</td><td>分开看等候区和通道。按现场复核记录查明短暂波动、视角变化或标定问题。</td><td>每小时误报、漏掉的积聚段、首次提示提前量。</td></tr>
+<tr><td>十分钟趋势不准</td><td>历史和外推</td><td>固定时点记录预测，用真实十分钟后的结果对照“维持当前人数”这一简单办法。</td><td>两种方法各自平均相差几人，分平日与高峰。</td></tr>
+</tbody></table>
+<h2>5.0.2 历史对照 · 速度和误差 <small>本机实测，原图到页面更新</small></h2>
+<table class="results"><thead><tr><th>固定多尺度精查</th><th>同时达标 / 有人图</th><th>平均相对误差</th><th>第 95 百分位用时</th></tr></thead><tbody><tr><td>街景 B</td><td>272 / 316</td><td>6.93%</td><td>347 ms</td></tr><tr><td>网络密集图 A</td><td>93 / 176</td><td>13.65%</td><td>306 ms</td></tr><tr><td>百人以上</td><td>266 / 390</td><td>10.05%</td><td>598 ms</td></tr><tr><td>头框高度中位数 ≤ 2%</td><td>39 / 63</td><td>11.60%</td><td>646 ms</td></tr><tr><td>新验证密集图</td><td>187 / 321</td><td>11.58%</td><td>678 ms</td></tr><tr><td>新验证 MIAP</td><td>29 / 120</td><td>57.16%</td><td>418 ms</td></tr></tbody></table>
+<p class="boundary">有人图误差为人数差的绝对值除以参考人数，同时达标需误差 ≤ 10% 且 1 秒内显示。前四行是 712 张回归测试中的不同切片，有重叠。末两行为独立验证的 321 张密集图和 120 张 MIAP 图。另有 120 张空场，38 张输出非零候选。待核数计入误差。硬件为 Apple M6，32 GB。不同机位表现差异很大。</p>
+<footer><span>先处理漏检和重复，再优化速度　·　切勿看过答案后再挑模式报分</span><span>05　/　08</span></footer></section>
+<section class="sheet" id="talk">
+<div class="head"><b>潮尺　/　本地演示</b><span>06　五分钟演示</span></div>
+<h1>五分钟，演示实时视频与逐帧复核</h1>
+<div class="quote">“我想先帮值班员回答两个问题。到底是哪一段在积人？我能不能把报告里的数字，带回视频里一帧一帧地查？”</div>
+<div class="schedule">
+<article><time>0:00 - 0:40</time><div><b>先说场景，再圈区域。</b><p>街角，游客停下拍照，路人还要穿行。请使用者指出必须保持通行的那一段，单独圈定。没有真实面积时明确说在演示分档规则。</p></div></article>
+<article><time>0:40 - 1:35</time><div><b>请使用者现场换三张图。</b><p>点击「导入素材 → 三图独立自测」。待每张识别结束，填写独立参考数并揭晓。挑一张差异大的单独导入，点「计数依据」复盘。</p></div></article>
+<article><time>1:35 - 2:40</time><div><b>播放斑马线，把人次和人数分开。</b><p>换样例 → 斑马线，认准画面下方的短线和向右的箭头。播放约 15 秒。点进出记录，选择「逐帧看此处」，左右换帧。在「逐帧扫描」中可输入 1 至 459。</p></div></article>
+</div>
+<div class="jump interactive"><a data-study="?clip=walk&amp;frame=299&amp;range=all" target="_blank" rel="noopener noreferrer">打开第 299 帧，看过线前后 ↗</a><span>需启动本机程序，已预填 1 至 459 帧</span></div>
+<div class="numbers three"><div><small>第 272 帧 · 09.042 秒</small><strong>出 <em>+1</em></strong></div><div><small>第 299 帧 · 09.943 秒</small><strong>进 <em>+1</em></strong></div><div><small>第 425 帧 · 14.147 秒</small><strong>进 <em>+1</em></strong></div></div>
+<p class="fine">本机对斑马线完整逐帧扫描的确认时刻，可能晚于脚点碰线。前景短线人工对照为 2 进 1 出。实时模式会跳帧，确认时刻可能略有差异。此例不能代表其他街区。</p>
+<div class="schedule">
+<article><time>2:40 - 4:00</time><div><b>让使用者看到提示如何形成。</b><p>换「夜间路口」，设置示例阈值，点「查看依据 → 记为起点」，播放 30 秒以上。展示即时等级、持续提示与十分钟趋势。点「前后复查」比较变化，没收到现场反馈就选「尚未核实」。</p></div></article>
+<article><time>4:00 - 5:00</time><div><b>复盘一次，并问清实际需要。</b><p>在值班问答输入“为什么即时颜色和持续等级不同”，按提示回到事件时刻。保存人工结论，导出报告。请使用者说明最需要保留的字段。</p></div></article>
+</div>
+<div class="note"><b>现场还要问的三个问题</b><p>① 哪个转角最容易被队伍占住？可用面积由谁提供？　② 希望提前多久提醒？哪种误报最干扰值班？　③ 从提示到现场复核由谁接手？用什么事实判断已经缓解？</p></div>
+<div class="refs"><b>公开资料</b>　<a href="https://gat.hubei.gov.cn/bmdt/dtyw/202501/t20250112_5499598.shtml">[1] 湖北省公安厅 · 江岸年度回顾</a>　<a href="https://gaj.wuhan.gov.cn/jmzx/gayw/202608/t20260828_2840298.html">[2] 武汉市公安局 · 暑期旅游</a>　<a href="https://gat.hubei.gov.cn/bmdt/dtyw/202602/t20260224_5878750.shtml">[3] 湖北省公安厅 · 江汉路商圈</a><br>订单依据为 SAIG 12 月 18 日手册第 01 题。手册按图片验收，视频为使用者提出的补充验证。仅用获准素材，禁用真实监控。研究记录供人工复核。</div>
+<footer><span>分析结果只供人工核实</span><span>06　/　08</span></footer></section>
+<section class="sheet" id="ask">
+<div class="head"><b>潮尺　/　监控员随时提问</b><span>07　值班问答</span></div>
+<h1>画面变红，为什么只确认到橙档？</h1>
+<p class="intro">点右上角「值班问答」，或按 / 键。边播放边提问，系统用提问时刻的统计作答。先看回复上方的时间，确认它和你要复核的是同一段。</p>
+<div class="jump interactive"><a data-study="?clip=walk&amp;panel=ask" target="_blank" rel="noopener noreferrer">打开斑马线与值班问答 ↗</a><span>需先启动潮尺 5.1，打开页面不会自动发送提问</span></div>
+<div class="quote">假设某区域连续两秒达到橙档，刚刚触到红档。即时颜色会变红，但红档自己的计时还没有满足条件，已确认等级仍是橙档。问答会同时说明即时读数与持续时间。</div>
+<h2>一句提问怎样变成答案</h2>
+<div class="stages">
+<article><em>01</em><div><b>冻结提问时刻</b><p>先记下当时区域、人数、密度、进出和事件。视频继续播放，返回的回答仍对应提问时刻。换片和重算时清掉旧问答。</p></div><aside>本机<br><strong>数据快照</strong></aside></article>
+<article><em>02</em><div><b>理解想查什么</b><p>在线模式调用 SAIG 的 DeepSeek 1214，提交处理后的问题和上一个主题，例如“预警”。不附图像、检测统计或备注。断网可切换本机规则。</p></div><aside>文字<br><strong>识别问题</strong></aside></article>
+<article><em>03</em><div><b>从记录取数，给出核对入口</b><p>模型可以解释规则，不能改计数。数字、时刻和档位从本机记录读取。点回答下的按钮可回到原帧、事件或设置。</p></div><aside>本机<br><strong>人工复核</strong></aside></article>
+</div>
+<h2>值得现场试的四个问题</h2>
+<table><thead><tr><th>问法</th><th>核对要点</th></tr></thead><tbody>
+<tr><td>峰值出现在哪一秒？</td><td>点击回看峰值。采样峰值只覆盖检测过的帧。</td></tr>
+<tr><td>近十秒有多少人进出？</td><td>先检查所选线的箭头和记录时间。短片不足时应提示数据不够。</td></tr>
+<tr><td>刚才可能漏计了吗？</td><td>检查分析间隔。选择完整逐帧或过线运动优先，复算单列。</td></tr>
+<tr><td>交接还有什么待核？</td><td>用「标记待核」登记区域和时刻，在事件里更新核查进度。</td></tr>
+</tbody></table>
+<div class="note"><b>不要在提问中写个人信息或敏感细节</b><p>点击发送或按回车才会提交。文字服务会使用比赛额度。完全离线请选「仅本机」。程序不做人脸或身份比对，不判断个人背景，不自动下达处置指令。</p></div>
+<footer><span>分析结果只供人工核实</span><span>07　/　08</span></footer></section>
+<section class="sheet" id="newCamera">
+<div class="head"><b>潮尺　/　陌生场景</b><span>08　三帧校准</span></div>
+<h1>换了机位，先数哪三帧？</h1>
+<p class="intro">固定观察范围和检测模式。选三个不同的时刻，尽量隔开一秒。请另一人或用公开标注独立清点，先把模型结果隐藏。每一帧保存一次，之后再看新的画面。</p>
+<div class="experiment scenario">
+<div class="overline"><b>用三组核数看偏差方向</b><span>教学示例 · 同一个固定机位</span></div>
+<table><thead><tr><th>已复核时刻</th><th>第一帧</th><th>第二帧</th><th>第三帧</th></tr></thead><tbody>
+<tr><td>原始估计</td><td>80</td><td>100</td><td>60</td></tr>
+<tr><td>独立核数</td><td>100</td><td>120</td><td>78</td></tr>
+<tr><td>参考 ÷ 估计</td><td>1.25</td><td>1.20</td><td>1.30</td></tr></tbody></table>
+<div class="slab interactive"><label for="adapt">后一帧估计</label><input type="range" id="adapt" min="20" max="200" step="1" value="96"><output id="adaptOut">96 人</output><button data-reset="adapt">重置</button></div>
+<div class="answer" id="adaptAnswer">三个比值的中位数为 1.25。下一帧估到 96 人，校准参考为 120 人。</div>
+</div>
+<h2>把数留给后面的画面</h2>
+<div class="stages">
+<article><em>01</em><div><b>先保存原始结果和人工参考</b><p>按 F 进逐帧研究，选择「隐藏结果点数」。填入人工人数，揭晓后保存。校准只读取早于当前时刻的记录，不能拿本帧答案来给本帧打分。</p></div><aside>得到<br><strong>三组比值</strong></aside></article>
+<article><em>02</em><div><b>取中位数，限制修正幅度</b><p>使用最近 3 至 5 次有效记录。把倍率限制在 0.67 到 1.50。画面、设置、人数规模或偏差变化太大时暂停。参考数小于 5 不用于拟合。</p></div><aside>得到<br><strong>校准参考</strong></aside></article>
+<article><em>03</em><div><b>在另一帧重新核对</b><p>观察「三帧校准」栏。原估计仍保留，校准值不改写预警和进出记录。有些机位会越校越差，所以必须再拿后面的画面检查。</p></div><aside>得到<br><strong>独立误差</strong></aside></article>
+</div>
+<h2>44 段近垂直俯拍，后 924 帧对照</h2>
+<div class="numbers three"><div><small>未校准的平均误差</small><strong>24.67%</strong></div><div><small>加入核数后的平均误差</small><strong>9.46%</strong></div><div><small>误差 ≤ 10% 的后续帧</small><strong>635 <em>/ 924</em></strong></div></div>
+<p class="boundary">5.0.2 历史对照。高位俯拍模式。每段有 30 张公开序列帧，固定用第 1、5、9 帧标注模拟人工核数。第 10 至 30 帧用于对比。程序不接受校准时沿用原估计。平均值不能替代逐帧达标率。未使用武汉实地监控。</p>
+<footer><span>参考只保存在当前会话　·　更换机位后重新校准</span><span>08　/　08</span></footer></section>
+</main><script src="guide.js"></script></body></html>

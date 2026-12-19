@@ -16,13 +16,36 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parent
 MODEL_DIR = ROOT / "models"
 BLOCK = 256 * 1024
-NAMES = ("body.onnx", "head.onnx", "crowd.onnx")
+NAMES = (
+    "body.onnx",
+    "head.onnx",
+    "crowd.onnx",
+    "nwpu-nae.onnx",
+    "sha-nae.onnx",
+    "shb-mae.onnx",
+    "qnrf-mae.onnx",
+    "points.safetensors",
+    "sparse.npy",
+    "patch.npz",
+    "motion.npz",
+    "motion-empty.npz",
+    "still.npz",
+    "still-empty.npz",
+    "overhead.safetensors",
+    "scene.safetensors",
+    "presence.npz",
+    "angle.npz",
+    "detail.npz",
+    "detail-nwpu.safetensors",
+    "detail-qnrf.safetensors",
+    "material.safetensors",
+)
 
 
 def manifest():
     models = json.loads((ROOT / "models.json").read_text(encoding="utf-8"))
     if set(models) != set(NAMES):
-        raise ValueError("Expected three known model filenames in models.json")
+        raise ValueError("Expected known model filenames in models.json")
     return models
 
 
@@ -37,7 +60,7 @@ def valid(path: Path, spec: dict) -> bool:
 def download_one(dest: Path, spec: dict, url: str):
     if urlsplit(url).scheme != "https":
         raise ValueError("Model source requires HTTPS")
-    request = Request(url, headers={"User-Agent": "Chaochi-model-setup/3.1"})
+    request = Request(url, headers={"User-Agent": "Chaochi-model-setup/5.1"})
     with tempfile.TemporaryDirectory(prefix=".download-", dir=dest.parent) as tmp:
         stage = Path(tmp) / "weights"
         with urlopen(request, timeout=90) as src, stage.open("xb") as out:
@@ -64,8 +87,8 @@ def prepare(name, spec, *, check=False, folder=MODEL_DIR):
     if dest.exists() or dest.is_symlink():
         print(f"Invalid  {name} — move it aside before retrying.", file=sys.stderr)
         return False
-    if check:
-        print(f"Missing  {name}", file=sys.stderr)
+    if check or not spec.get("urls"):
+        print(f"Missing  {name} — see README.md", file=sys.stderr)
         return False
     folder.mkdir(exist_ok=True, parents=True)
     print(f"Fetching {name}  ({spec['size'] / 1e6:.1f} MB)", flush=True)
@@ -89,15 +112,13 @@ def prepare(name, spec, *, check=False, folder=MODEL_DIR):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument(
-        "--check", action="store_true", help="Verify locally without downloading"
-    )
+    ap.add_argument("--check", action="store_true", help="Verify locally without downloading")
+    ap.add_argument("--full", action="store_true", help="Also require the separately licensed research assets")
     args = ap.parse_args()
     models = manifest()
+    selected = [name for name in NAMES if args.full or models[name].get("urls")]
     with ThreadPoolExecutor(max_workers=3) as pool:
-        results = list(
-            pool.map(lambda name: prepare(name, models[name], check=args.check), NAMES)
-        )
+        results = list(pool.map(lambda name: prepare(name, models[name], check=args.check), selected))
     return 0 if all(results) else 1
 
 

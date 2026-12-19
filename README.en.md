@@ -4,6 +4,12 @@
 
 Chaochi separates current occupancy from directional crossings. A person who walks in and out adds one entry and one exit, even though the occupancy can return to its initial value. The dashboard supports local video, images, ordered photo sequences and an opt-in camera stream. Its interface is in Simplified Chinese.
 
+## Source release 5.1.1
+
+Start with your own authorized media. Press Space to play or pause, and F for frame inspection. The public installer fetches the three basic detectors. The advanced counting code is included, but 19 additional research assets and all sample media are excluded. If you already have permission to use those assets, verify all 22 local files with `python setup_models.py --check --full`. Historical research measurements in the guide do not represent the basic configuration. Accuracy within 10% on new views is not guaranteed.
+
+Local queries need no credentials. Authorized users can set `SAIG_API_KEY` in the server process environment to enable optional online questions. Sending a question in online mode submits processed text and the previous topic code to the SAIG service. Keep credentials and sensitive information out of the repository and messages.
+
 ## Run locally
 
 Use Python 3.12 and a desktop browser. The tested platform is Apple silicon on macOS. Inference uses Core ML where supported and falls back to CPU. Other platforms have not been verified.
@@ -37,7 +43,7 @@ Counts can be wrong in crowded, obstructed or moving views. Calibrate the area b
 
 ```bash
 python -m unittest discover -s tests -v
-node --test tests/analytics.test.js
+node --test tests/*.test.js
 ```
 
 The JS suite needs Node.js 20 or newer. The inference test uses synthetic imagery and skips when model files are absent.

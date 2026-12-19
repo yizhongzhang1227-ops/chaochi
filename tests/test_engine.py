@@ -57,9 +57,7 @@ class ModelFiles(unittest.TestCase):
                     contextlib.redirect_stderr(io.StringIO()),
                     contextlib.redirect_stdout(io.StringIO()),
                 ):
-                    self.assertEqual(
-                        prepare(dest.name, spec, folder=dest.parent), expected
-                    )
+                    self.assertEqual(prepare(dest.name, spec, folder=dest.parent), expected)
                     self.assertEqual(dest.exists(), expected)
             self.assertEqual(dest.read_bytes(), b"abcd")
 
@@ -84,7 +82,7 @@ class Geometry(unittest.TestCase):
 
 
 @unittest.skipUnless(
-    all((MODEL_DIR / k).is_file() for k in NAMES),
+    all((MODEL_DIR / k).is_file() for k, spec in manifest().items() if spec["urls"]),
     "run python setup_models.py for inference tests",
 )
 class Inference(unittest.TestCase):
@@ -96,11 +94,7 @@ class Inference(unittest.TestCase):
             engine.start()
             self.assertTrue(engine.ready, engine.error)
             until = time.monotonic() + 60
-            while (
-                engine.crowd is None
-                and not engine.crowd_error
-                and time.monotonic() < until
-            ):
+            while engine.crowd is None and not engine.crowd_error and time.monotonic() < until:
                 time.sleep(0.05)
             self.assertIsNotNone(engine.crowd)
             buf = io.BytesIO()

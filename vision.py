@@ -1,19 +1,20 @@
-"""Chaochi · anonymous detection only. No identity, persistence, camera access, or model downloads."""
+"""Tide • anonymous detection only. No identity, persistence or automatic downloads."""
 
 import io
 import os
 import platform
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
 from PIL import Image, ImageOps
 
-from setup_models import manifest, valid
+from crowd5 import Fusion
 
-Image.MAX_IMAGE_PIXELS = 42_000_000
+Image.MAX_IMAGE_PIXELS = 64_000_000
 N = 640
 GRIDS = np.concatenate(
     [
@@ -21,9 +22,7 @@ GRIDS = np.concatenate(
         for s in [8, 16, 32]
     ]
 ).astype(np.float32)
-STRIDES = np.concatenate(
-    [np.full((N // s) ** 2, s, dtype=np.float32) for s in (8, 16, 32)]
-)
+STRIDES = np.concatenate([np.full((N // s) ** 2, s, dtype=np.float32) for s in (8, 16, 32)])
 
 
 def suppress(matrix, iou=0.5, cover=None, groups=None):
@@ -82,6 +81,34 @@ class Engine:
         self.coreml = False
         self.prepared_ms = 0
         self.frame_count = 0
+        self.fusion = None
+        self.enhanced_done = False
+        self.fusion_ms = 0
+        self.upgrade = ThreadPoolExecutor(max_workers=1, thread_name_prefix="anonymous-count")
+
+    def enhanced(self):
+        return dict(
+            motion=self.fusion is not None,
+            still=bool(self.fusion and "still" in self.fusion.method),
+            height=bool(self.fusion and self.fusion.aerial is not None),
+            done=self.enhanced_done,
+            ms=self.fusion_ms,
+        )
+
+    def warm_fusion(self):
+        s = time.perf_counter()
+        try:
+            self.fusion = Fusion(self.models, self.coreml)
+        except Exception as ex:
+            print("Density initialization failed:", type(ex).__name__, flush=True)
+        finally:
+            self.fusion_ms = round((time.perf_counter() - s) * 1000)
+            self.enhanced_done = True
+
+    def close(self):
+        self.upgrade.shutdown(wait=True, cancel_futures=True)
+        if self.fusion:
+            self.fusion.close()
 
     def session(self, name, ml=False):
         so = ort.SessionOptions()
@@ -119,20 +146,6 @@ class Engine:
     def start(self):
         st = time.perf_counter()
         try:
-            specs = manifest()
-            missing = [
-                name
-                for name, spec in specs.items()
-                if not valid(self.models / name, spec)
-            ]
-            if missing:
-                self.error = (
-                    "缺少模型或校验失败："
-                    + ", ".join(missing)
-                    + "。请运行 python setup_models.py 后重启。"
-                )
-                print(self.error, flush=True)
-                return
             if (
                 platform.machine() == "arm64"
                 and "CoreMLExecutionProvider" in ort.get_available_providers()
@@ -141,7 +154,7 @@ class Engine:
                 try:
                     self.body = self.session("body", True)
                     self.coreml = True
-                except Exception:  # noqa: BLE001 — retry provider-specific failures on CPU
+                except Exception:
                     self.body = None
             if self.body is None:
                 self.body = self.session("body")
@@ -157,20 +170,24 @@ class Engine:
                             try:
                                 self.crowd = self.session("crowd", True)
                                 self.crowd_ml = True
-                            except Exception:  # noqa: BLE001 — try CPU on provider failure
+                            except Exception:
                                 self.crowd = None
                         if self.crowd is None:
                             self.crowd = self.session("crowd")
-                    except Exception:  # noqa: BLE001 — keep the remaining modes available
+                        if (self.models / "motion.npz").is_file():
+                            self.upgrade.submit(self.warm_fusion)
+                        else:
+                            self.enhanced_done = True
+                    except Exception:
                         self.crowd_error = True
+                        self.enhanced_done = True
 
                 threading.Thread(target=prep, daemon=True).start()
             else:
                 self.crowd_error = True
-        except Exception as ex:  # noqa: BLE001 — surface engine failures in the UI
-            self.error = (
-                "模型启动失败。请核对 python setup_models.py --check 和运行环境。"
-            )
+                self.enhanced_done = True
+        except Exception as ex:
+            self.error = "模型启动失败。请先运行 python setup_models.py 安装基础模型。"
             print("Model initialization failed:", type(ex).__name__, flush=True)
 
     def _body(self, im):
@@ -193,38 +210,28 @@ class Engine:
             raw = self.body.run(None, {"images": tensor})[0][0]
         scores = raw[:, 4] * raw[:, 5]
         k = np.flatnonzero(scores >= 0.05)
-        pts = (
-            (raw[k, :2] + GRIDS[k])
-            * STRIDES[k, None]
-            / np.array([a, b], dtype=np.float32)
-        )
+        pts = (raw[k, :2] + GRIDS[k]) * STRIDES[k, None] / np.array([a, b], dtype=np.float32)
         half = (
             0.5
             * np.exp(raw[k, 2:4].clip(-8, 8))
             * STRIDES[k, None]
             / np.array([a, b], dtype=np.float32)
         )
-        boxes = np.column_stack(
-            [(pts - half).clip(0, 1), (pts + half).clip(0, 1), scores[k]]
-        )
-        boxes = boxes[
-            (pts[:, 0] <= 1) & (pts[:, 1] <= 1) & (pts[:, 0] >= 0) & (pts[:, 1] >= 0)
-        ]
+        boxes = np.column_stack([(pts - half).clip(0, 1), (pts + half).clip(0, 1), scores[k]])
+        boxes = boxes[(pts[:, 0] <= 1) & (pts[:, 1] <= 1) & (pts[:, 0] >= 0) & (pts[:, 1] >= 0)]
         return boxes[suppress(boxes, 0.52)]
 
     def _head(self, im):
         a = np.ascontiguousarray(
-            np.asarray(
-                im.resize((N, N), Image.Resampling.BILINEAR), dtype=np.float32
-            ).transpose(2, 0, 1)[None]
+            np.asarray(im.resize((N, N), Image.Resampling.BILINEAR), dtype=np.float32).transpose(
+                2, 0, 1
+            )[None]
             / 255
         )
         z, b = self.head.run(["scores", "boxes"], {"pixel_values": a})
         score = z.reshape(-1)
         pts = b.reshape(-1, 4)
-        boxes = np.column_stack(
-            [pts[:, :2] - pts[:, 2:] / 2, pts[:, :2] + pts[:, 2:] / 2, score]
-        )
+        boxes = np.column_stack([pts[:, :2] - pts[:, 2:] / 2, pts[:, :2] + pts[:, 2:] / 2, score])
         return boxes[score >= 0.18]
 
     def _crowd(self, im):
@@ -240,9 +247,7 @@ class Engine:
             np.asarray(image, dtype=np.float32).transpose(2, 0, 1)[None] / 255
         )
         try:
-            logit, boxes = self.crowd.run(
-                ["logits", "pred_boxes"], {"pixel_values": tensor}
-            )
+            logit, boxes = self.crowd.run(["logits", "pred_boxes"], {"pixel_values": tensor})
             if not np.isfinite(logit).all() or not np.isfinite(boxes).all():
                 raise ValueError("shape")
         except Exception:
@@ -250,9 +255,7 @@ class Engine:
                 raise
             self.crowd = self.session("crowd")
             self.crowd_ml = False
-            logit, boxes = self.crowd.run(
-                ["logits", "pred_boxes"], {"pixel_values": tensor}
-            )
+            logit, boxes = self.crowd.run(["logits", "pred_boxes"], {"pixel_values": tensor})
         score = 1 / (1 + np.exp(-logit.reshape(-1).clip(-40, 40)))
         bx = boxes.reshape(-1, 4)
         mid = bx[:, :2]
@@ -269,17 +272,21 @@ class Engine:
         ]
         mat[:, :4] = mat[:, :4].clip(0, 1)
         keep = mat[suppress(mat, 0.6, 0.89)].astype(float).round(5).tolist()
-        return {
-            "boxes": keep,
-            "single": keep,
-            "threshold": 0.35,
-            "tiny": False,
-            "views": 1,
-            "engine": "Core ML" if self.crowd_ml else "CPU",
-            "mode": "crowd",
-        }
+        return dict(
+            boxes=keep,
+            single=keep,
+            threshold=0.35,
+            tiny=False,
+            views=1,
+            engine="Core ML" if self.crowd_ml else "CPU",
+            mode="crowd",
+        )
 
     def scan(self, im, mode):
+        if mode in ("motion", "still", "height"):
+            if not self.enhanced().get(mode):
+                raise ValueError("mode unavailable")
+            return self.upgrade.submit(self.fusion.run, im, mode, self._crowd, self.scan).result()
         if mode == "crowd":
             return self._crowd(im)
         head = mode.startswith("head")
@@ -337,7 +344,7 @@ class Engine:
             "mode": mode,
         }
 
-    def detect(self, payload, mode):
+    def detect(self, payload, mode, original=False):
         if not self.ready:
             raise RuntimeError("服务还没就绪")
         t = time.perf_counter()
@@ -345,13 +352,41 @@ class Engine:
             with Image.open(io.BytesIO(payload)) as pic:
                 if (
                     pic.format not in {"JPEG", "PNG", "WEBP", "BMP"}
-                    or pic.width * pic.height > 40_000_000
+                    or pic.width * pic.height
+                    > (64_000_000 if original and pic.format == "JPEG" else 40_000_000)
                     or min(pic.size) < 16
                 ):
                     raise ValueError("图片尺寸或格式不支持")
                 if max(pic.size) / min(pic.size) > 8:
                     raise ValueError("暂不支持超长图")
-                image = ImageOps.exif_transpose(pic).convert("RGB")
+                if original and pic.format == "JPEG":
+                    # Decode at native JPEG scale before allocating the RGB frame.
+                    ratio = min(1.0, 2560 / max(pic.size))
+                    goal = tuple(max(1, round(ratio * dim)) for dim in pic.size)
+                    if ratio <= 0.5:
+                        pic.draft("RGB", goal)
+                    orient = pic.getexif().get(274, 1)
+                    if pic.size != goal:
+                        image = pic.resize(goal, Image.Resampling.BILINEAR)
+                    else:
+                        image = pic.copy()
+                    if orient in (2, 3, 4, 5, 6, 7, 8):
+                        # Operations are in EXIF order. No metadata is returned.
+                        image = image.transpose(
+                            {
+                                2: Image.Transpose.FLIP_LEFT_RIGHT,
+                                3: Image.Transpose.ROTATE_180,
+                                4: Image.Transpose.FLIP_TOP_BOTTOM,
+                                5: Image.Transpose.TRANSPOSE,
+                                6: Image.Transpose.ROTATE_270,
+                                7: Image.Transpose.TRANSVERSE,
+                                8: Image.Transpose.ROTATE_90,
+                            }[orient]
+                        )
+                    if image.mode != "RGB":
+                        image = image.convert("RGB")
+                else:
+                    image = ImageOps.exif_transpose(pic).convert("RGB")
             result = self.scan(image, mode)
             result["width"], result["height"] = image.size
             result["ms"] = round((time.perf_counter() - t) * 1000, 1)

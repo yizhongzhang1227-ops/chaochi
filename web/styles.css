@@ -947,6 +947,19 @@ dialog .scroller canvas {
   margin-top: 5px;
   font-weight: 400;
 }
+.choices img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-bottom: 7px;
+}
+.samplelink {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+}
 #toast {
   position: fixed;
   bottom: 36px;
@@ -1240,5 +1253,8 @@ dialog .scroller canvas {
   }
   .choices button {
     padding: 9px;
+  }
+  .choices img {
+    height: 85px;
   }
 }

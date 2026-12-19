@@ -1,4 +1,4 @@
-/* Tide 3. Geometry, single-view short tracks and aggregates. All media times are seconds.
+/* Tide 5. Geometry, single-view short tracks and aggregates. All media times are seconds.
    Inspired by Kestrel (MIT) and Supervision's LineZone. Original browser implementation.
    There is no appearance embedding and no cross-session tracking. */
 (function (scope) {
@@ -198,12 +198,10 @@
       y = p.y - a[1],
       dist = (dx * y - dy * x) / len,
       proj = (dx * x + dy * y) / len / len;
-    let pad =
-      Math.abs(dy / len) * p.w * aspect * 0.5 + Math.abs(dx / len) * p.h * (p.head ? 0.45 : 0.065);
+    let pad = Math.abs(dy / len) * p.w * aspect * 0.5 + Math.abs(dx / len) * p.h * (p.head ? 0.45 : 0.065);
     pad = Math.max(0.003, pad);
     let q =
-      t.sides[line.id] ||
-      (t.sides[line.id] = { base: 0, run: 0, side: 0, last: -Infinity, valid: false });
+      t.sides[line.id] || (t.sides[line.id] = { base: 0, run: 0, side: 0, last: -Infinity, valid: false });
     if (proj < -0.01 || proj > 1.01) {
       q.base = 0;
       q.run = 0;
@@ -248,22 +246,49 @@
     return eligible ? side * (line.flip ? -1 : 1) : 0;
   }
   const colorLevel = (d, cuts) => cuts.reduce((s, x) => s + (d >= x ? 1 : 0), 0);
-  function updateWarning(z, r, t, hold) {
-    const s = r.level;
-    if (s === z.alert) {
-      z.since = null;
-      return null;
-    }
-    if (z.pending !== s || z.since === null) {
-      z.pending = s;
-      z.since = t;
-    }
-    let wait = s > z.alert ? hold : Math.max(1.5, hold * 1.5);
-    if (t - z.since + 0.00001 < wait) return null;
-    const old = z.alert;
-    z.alert = s;
+  function resetWarning(z) {
+    z.alert = 0;
+    z.changeAt = null;
     z.since = null;
-    return { old, level: s };
+    z.pending = 0;
+    z.gates = [1, 2, 3].map((level) => ({ level, above: null, below: null, active: false }));
+  }
+  // A red observation satisfies all three lower bounds. Rising above one
+  // threshold must not erase time already accumulated at another.
+  function updateWarning(z, r, t, hold) {
+    if (!z.gates) resetWarning(z);
+    const old = z.alert;
+    const release = Math.max(1.5, 1.5 * hold);
+    for (const g of z.gates) {
+      if (r.level >= g.level) {
+        g.above ??= t;
+        g.below = null;
+        if (t - g.above + 0.00001 >= hold) g.active = true;
+      } else {
+        g.above = null;
+        if (g.active) {
+          g.below ??= t;
+          if (t - g.below + 0.00001 >= release) g.active = false;
+        } else g.below = null;
+      }
+    }
+    const level = z.gates.reduce((max, g) => (g.active ? g.level : max), 0);
+    z.alert = level;
+    const waiting = level < r.level ? z.gates[level] : level > r.level ? z.gates[level - 1] : null;
+    z.pending = waiting?.level ?? 0;
+    z.since = waiting ? (waiting.above ?? waiting.below) : null;
+    r.pendingLevel = waiting?.level ?? null;
+    r.pendingDelay = level < r.level ? hold : level > r.level ? release : 0;
+    r.clocks = z.gates.map((g) => ({
+      level: g.level,
+      active: g.active,
+      up: g.above === null ? null : Math.max(0, t - g.above),
+      down: g.active && g.below != null ? Math.max(0, t - g.below) : null,
+    }));
+    if (old === level) return null;
+    const started = level > old ? z.gates[level - 1].above : z.gates[level].below;
+    z.changeAt = t;
+    return { old, level, started: started ?? t, reason: level > old ? "rise" : "fall" };
   }
   function forecast(samples, entries, link) {
     if (samples.length < 3) return null;
@@ -306,6 +331,113 @@
     }
     return { points, span: Math.round(now - seq[0].t), slope, net, linked: link && flow.length >= 2 };
   }
+  // Keep object detections and estimated mass separate. Cell boundaries are
+  // integrated polygon by polygon once, including slanted and concave areas.
+  const footprintCache = new WeakMap();
+  function clippedArea(poly, l, u, r, b) {
+    let pts = poly;
+    for (const [axis, limit, dir] of [
+      [0, l, 1],
+      [0, r, -1],
+      [1, u, 1],
+      [1, b, -1],
+    ]) {
+      if (pts.length < 3) return 0;
+      const next = [];
+      let a = pts[pts.length - 1],
+        was = dir * (a[axis] - limit) >= 0;
+      for (const z of pts) {
+        let yes = dir * (z[axis] - limit) >= 0;
+        if (yes !== was) {
+          const fraction = (limit - a[axis]) / (z[axis] - a[axis]);
+          next.push([a[0] + fraction * (z[0] - a[0]), a[1] + fraction * (z[1] - a[1])]);
+        }
+        if (yes) next.push(z);
+        a = z;
+        was = yes;
+      }
+      pts = next;
+    }
+    return pts.length >= 3 ? area(pts) : 0;
+  }
+  function weightsFor(poly, w, h) {
+    const key = w + "x" + h + "|" + JSON.stringify(poly);
+    let saved = footprintCache.get(poly);
+    if (saved?.key === key) return saved.weights;
+    let weights = new Float64Array(w * h);
+    const x = poly.map((p) => p[0]),
+      y = poly.map((p) => p[1]);
+    let left = Math.max(0, Math.floor(Math.min(...x) * w)),
+      right = Math.min(w, Math.ceil(Math.max(...x) * w));
+    let top = Math.max(0, Math.floor(Math.min(...y) * h)),
+      bottom = Math.min(h, Math.ceil(Math.max(...y) * h));
+    for (let j = top; j < bottom; j++)
+      for (let i = left; i < right; i++) {
+        const fraction = clippedArea(poly, i / w, j / h, (i + 1) / w, (j + 1) / h) * w * h;
+        weights[j * w + i] = Math.min(1, Math.max(0, fraction));
+      }
+    footprintCache.set(poly, { key, weights });
+    return weights;
+  }
+  const hitCount = (positions, poly) =>
+    !poly
+      ? positions.length
+      : positions.reduce(
+          (n, p) => n + Number(inside([Math.min(1 - 1e-9, p[0]), Math.min(1 - 1e-9, p[1])], poly)),
+          0,
+        );
+  function massIn(ev, poly) {
+    if (!poly || !ev.raw) return ev.raw;
+    let portion = 0;
+    for (const [i, v] of [ev.anchors, ev.points].entries()) {
+      if (ev.fractions[i] && v.length) portion += (ev.fractions[i] * hitCount(v, poly)) / v.length;
+    }
+    if (ev.grid.length && ev.fractions[2]) {
+      const mask = weightsFor(poly, ev.width, ev.height);
+      let all = 0,
+        selected = 0;
+      for (let k = 0; k < ev.grid.length; k++) {
+        all += ev.grid[k];
+        selected += ev.grid[k] * mask[k];
+      }
+      if (all) portion += (ev.fractions[2] * selected) / all;
+    }
+    return ev.raw * clamp(portion, 0, 1);
+  }
+  function estimateRegion(ev, poly) {
+    if (!poly) return ev.total;
+    return Math.min(ev.total, Math.max(0, Math.round(massIn(ev, poly) + 1e-8)));
+  }
+  function heatLayer(ev) {
+    const w = ev.width,
+      h = ev.height;
+    const layer = new Float32Array(w * h);
+    if (!ev.total) return layer;
+    const sum = ev.grid.reduce((s, n) => s + n, 0);
+    if (sum)
+      for (let j = 0; j < ev.grid.length; j++) layer[j] = (ev.raw * ev.fractions[2] * ev.grid[j]) / sum;
+    for (const [i, v] of [ev.anchors, ev.points].entries()) {
+      if (!ev.fractions[i] || !v.length) continue;
+      const mass = (ev.raw * ev.fractions[i]) / v.length;
+      for (let [x, y] of v)
+        layer[Math.min(h - 1, Math.floor(y * h)) * w + Math.min(w - 1, Math.floor(x * w))] += mass;
+    }
+    return layer;
+  }
+  function regionSummary(ev, poly) {
+    return {
+      body: hitCount(ev.anchors, poly),
+      head: ev.head == null ? null : hitCount(ev.points, poly),
+      route: ev.route,
+      withheld: !!ev.withheld,
+      localViews: ev.localViews || 0,
+      localSupport: ev.localSupport || 0,
+      native: !!ev.native,
+      review: ev.review,
+      flags: ev.flags.slice(),
+    };
+  }
+
   class Analyzer {
     constructor(config) {
       this.cfg = config;
@@ -342,6 +474,7 @@
       this.discontinuities = 0;
       this.cuts = 0;
       this.lastCut = -Infinity;
+      this.sinceSegment = null;
     }
     event(e) {
       let r = { i: ++this.eventN, review: "待复核", ...e };
@@ -358,15 +491,17 @@
       if (jump) {
         this.tracks = new Tracks();
         this.discontinuities++;
+        this.movements = [];
+        this.heat = [];
+        this.lastHeat = -Infinity;
+        // Sparse photos may support an aggregate trend, never continuity of a track or warning.
         for (let z of this.zones.values()) {
           z.since = null;
-          if (at - this.last > 12) {
-            z.samples = [];
-            z.alert = 0;
-          }
+          if (!options.photoSeries || at - this.last > 12) z.samples = [];
+          resetWarning(z);
         }
       }
-      let cut = options.cut && at - this.lastCut > 1.2;
+      let cut = !!options.cut;
       if (cut) {
         this.lastCut = at;
         this.cuts++;
@@ -376,25 +511,30 @@
         this.movements = [];
         for (let z of this.zones.values()) {
           z.samples = [];
+          z.changeAt = null;
           z.pending = 0;
           z.since = null;
-          z.alert = 0;
+          resetWarning(z);
         }
       }
+      if (this.sinceSegment === null || cut || jump) this.sinceSegment = at;
       this.last = at;
       this.nframes++;
-      const threshold = cfg.threshold || input.threshold,
+      const threshold = input.estimate ? input.threshold : cfg.threshold || input.threshold,
         head = input.mode.startsWith("head"),
         aspect = input.width / input.height;
+      const suppressed = !!input.estimate?.withheld;
+      if (suppressed) {
+        this.tracks = new Tracks();
+        this.heat = [];
+        this.lastHeat = -Infinity;
+        this.movements = [];
+      }
       let raw = input.boxes.map((a) => box(a, head)),
         objects = raw.filter((o) => o.score >= threshold);
-      let { live, rescued } = this.tracks.update(
-        raw,
-        at,
-        threshold,
-        aspect,
-        Math.min(1.25, cfg.gap || 0.9),
-      );
+      let { live, rescued } = suppressed
+        ? { live: [], rescued: 0 }
+        : this.tracks.update(raw, at, threshold, aspect, Math.min(1.25, cfg.gap || 0.9));
       let issued = [];
       if (cut)
         issued.push(
@@ -458,22 +598,36 @@
         let obs = objects.filter((o) => inside([o.x, o.y], z.poly));
         let calibrated = zoneArea(z.poly, cfg.cal);
         let m2 = calibrated || z.area;
-        let count = obs.length,
+        let count = input.estimate ? estimateRegion(input.estimate, z.poly) : obs.length,
           density = (count * 100) / m2;
         let rec = {
           id: z.id,
           n: count,
+          ...(input.estimate ? { basis: regionSummary(input.estimate, z.poly) } : {}),
           d: density,
           level: colorLevel(density, z.cuts),
           area: m2,
           calibrated: !!calibrated,
           weak: obs.filter((o) => o.score < (head ? 0.5 : 0.3)).length,
         };
-        if (state.peakAt === null || count > state.peak) {
+        if (!suppressed && (state.peakAt === null || count > state.peak)) {
           state.peak = count;
           state.peakAt = at;
         }
-        if (!still) {
+        if (suppressed) {
+          // Break pending timers without silently clearing a confirmed event.
+          state.since = null;
+          state.pending = 0;
+          for (const g of state.gates || []) {
+            g.above = null;
+            g.below = null;
+          }
+          state.samples = [];
+          rec.pendingDelay = 0;
+          rec.pendingLevel = null;
+          rec.clocks = [];
+          rec.withheld = true;
+        } else if (!still) {
           let alarm = updateWarning(state, rec, at, cfg.hold);
           if (alarm)
             issued.push(
@@ -482,9 +636,19 @@
                 label: z.name,
                 t: at,
                 zone: z.id,
-                level: rec.level,
+                level: alarm.level,
+                instantaneous: rec.level,
+                before: alarm.old,
+                kindOfChange: alarm.reason,
                 count,
+                started: alarm.started,
+                density: +density.toFixed(3),
+                area: +m2.toFixed(2),
+                demo: (!calibrated && z.example) || z.cuts.every((v, i) => v === [4, 7, 10][i]),
                 info:
+                  ((!calibrated && z.example) || z.cuts.every((v, i) => v === [4, 7, 10][i])
+                    ? "演示 · "
+                    : "") +
                   (alarm.level > alarm.old ? "持续超限" : "等级回落") +
                   " · " +
                   ["蓝", "黄", "橙", "红"][alarm.level] +
@@ -495,35 +659,48 @@
             );
         }
         let ps = state.samples;
-        if (!ps.length || at - ps.at(-1).t >= 0.45) ps.push({ n: count, t: at });
+        if (!suppressed && (!ps.length || at - ps.at(-1).t >= 0.45)) ps.push({ n: count, t: at });
         while (ps.length && at - ps[0].t > 182) ps.shift();
-        if (at - state.lastLogged >= 0.97) {
+        if (!suppressed && at - state.lastLogged >= 0.97) {
           state.lastLogged = at;
-          state.graph.push({ t: +at.toFixed(2), n: count, d: +density.toFixed(2), level: rec.level });
+          state.graph.push({
+            t: +at.toFixed(2),
+            n: count,
+            d: +density.toFixed(2),
+            level: rec.level,
+            confirmed: still || suppressed ? null : state.alert,
+            ...(suppressed ? { withheld: true } : {}),
+          });
           if (state.graph.length > 14400) state.graph.shift();
         }
         rec.peak = state.peak;
         rec.peakAt = state.peakAt;
         rec.alert = state.alert;
         rec.pending = state.since == null ? 0 : at - state.since;
+        if (still) rec.clocks = [];
         rec.flow = cfg.lines.filter((l) => l.zone === z.id).map((l) => l.id);
-        rec.pred = still
-          ? null
-          : forecast(
-              ps,
-              this.movements.filter((e) => rec.flow.includes(e.line)),
-              rec.flow.length > 0,
-            );
+        rec.pred =
+          still || suppressed
+            ? null
+            : forecast(
+                ps,
+                this.movements.filter((e) => rec.flow.includes(e.line)),
+                rec.flow.length > 0,
+              );
         state.snapshot = rec;
         regions.push(rec);
       }
-      if (at - this.lastHeat >= 0.24 || !this.heat.length) {
+      const layer = input.estimate ? heatLayer(input.estimate) : null;
+      if (!suppressed && (at - this.lastHeat >= 0.24 || !this.heat.length)) {
         this.lastHeat = at;
-        this.heat.push({ t: at, pts: objects.map((b) => [b.x, b.y]) });
+        this.heat.push(layer ? { t: at, layer } : { t: at, pts: objects.map((b) => [b.x, b.y]) });
       }
       while (this.heat.length && at - this.heat[0].t > 60) this.heat.shift();
       this.latest = {
         at,
+        mode: input.mode,
+        estimate: input.estimate || null,
+        layer,
         objects,
         live,
         rescued,
@@ -552,8 +729,16 @@
     mapGround,
     zoneArea,
     validPolygon,
+    massIn,
+    estimateRegion,
+    hitCount,
+    regionSummary,
+    heatLayer,
+    weightsFor,
     forecast,
     colorLevel,
+    updateWarning,
+    resetWarning,
     clamp,
     med,
   };

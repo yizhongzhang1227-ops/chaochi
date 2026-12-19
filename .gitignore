@@ -43,3 +43,12 @@ exports/
 *.zip
 潮尺-*.json
 潮尺-*.html
+
+# Local research assets, compiled engine and exports
+*.safetensors
+*.npz
+*.npy
+*.tgz
+tide-engine
+.credentials.yaml
+*.pid

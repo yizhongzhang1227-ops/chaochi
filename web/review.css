@@ -1,0 +1,792 @@
+#review {
+  background: #143b3a;
+  border-color: #398174;
+  color: #85efd5;
+  font-weight: 650;
+  padding: 7px 12px;
+}
+#review:hover {
+  background: #1c5049;
+}
+.duty {
+  --tone: #6fdbc7;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #10262e;
+  border: 1px solid #284849;
+  padding: 9px 13px;
+  margin: 0 0 14px;
+  border-radius: 11px;
+}
+.duty[data-tone="1"] {
+  --tone: #ffe16b;
+}
+.duty[data-tone="2"] {
+  --tone: #ffac67;
+}
+.duty[data-tone="3"] {
+  --tone: #ff8386;
+}
+.dutyFlag {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--tone);
+  font-weight: 620;
+  white-space: nowrap;
+}
+.dutyFlag i {
+  display: block;
+  border-radius: 20px;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  box-shadow: 0 0 0 4px #ffffff0a;
+}
+.dutyBody {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 3px 15px;
+  flex-wrap: wrap;
+  padding-left: 14px;
+  border-left: 1px solid #345056;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#dutyText {
+  color: #b6c6d1;
+  font-size: 12.5px;
+}
+.duty strong {
+  color: #edf3f8;
+  font-weight: 620;
+}
+.duty #watch {
+  color: #9de5da;
+  background: none;
+  border-color: #37615f;
+}
+.watchRows article {
+  border: 1px solid var(--line);
+  background: #0c1a26;
+  border-radius: 9px;
+  padding: 12px;
+  margin: 9px 0;
+}
+.watchRows p {
+  font-size: 13px;
+  color: #bfd3e2;
+}
+.inspectLead {
+  color: var(--key);
+}
+body:has(dialog.research[open]) {
+  overflow: hidden;
+}
+dialog.research {
+  background: #0c1924;
+  border: 1px solid #3d5364;
+  width: min(1630px, 97vw);
+  max-width: 97vw;
+  max-height: 96dvh;
+  padding: 18px 21px 21px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.research .top {
+  margin-bottom: 4px;
+}
+.research .top h2 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 19px;
+  font-weight: 660;
+}
+.research .top h2:before {
+  content: "";
+  height: 16px;
+  width: 4px;
+  border-radius: 5px;
+  background: var(--key);
+}
+.rvSub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 13px;
+  color: #a5b9c8;
+  font-size: 12px;
+}
+#rvOrigin {
+  color: var(--key);
+}
+.rvLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(318px, 25vw, 376px);
+  gap: 16px;
+  align-items: start;
+}
+.rvView {
+  min-width: 0;
+}
+.rvSide {
+  background: #112332;
+  border-radius: 12px;
+  border: 1px solid #293e4c;
+  min-width: 0;
+  overflow-y: auto;
+  max-height: calc(96dvh - 120px);
+  scrollbar-width: thin;
+}
+#rvScreen {
+  position: relative;
+  height: clamp(275px, min(56vh, 39vw), 845px);
+  isolation: isolate;
+  border-radius: 9px;
+  background: #03090d;
+  overflow: hidden;
+}
+#rvScroll {
+  display: flex;
+  overflow: auto;
+  width: 100%;
+  height: 100%;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#rvImage {
+  display: block;
+  margin: auto;
+  flex: none;
+  width: 1px;
+  height: 1px;
+  user-select: none;
+}
+#rvImage.marking {
+  cursor: crosshair;
+}
+#rvBusy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #07131df4;
+  color: #c5d7e6;
+  z-index: 2;
+  font-size: 14px;
+}
+#rvStamp {
+  position: absolute;
+  top: 11px;
+  left: 11px;
+  background: #091422df;
+  border: 1px solid #ffffff28;
+  border-radius: 6px;
+  padding: 6px 9px;
+  font:
+    12px ui-monospace,
+    monospace;
+  color: white;
+  pointer-events: none;
+}
+.rvNav,
+.rvTools,
+.rvKeys {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rvNav {
+  margin-top: 14px;
+}
+.rvNav .mini {
+  font-size: 13px;
+  padding: 6px 12px;
+}
+.rvNav input[type="range"],
+#rvProgress {
+  accent-color: var(--key);
+  flex: 1;
+  min-width: 56px;
+  padding: 0;
+  margin: 0 4px;
+  cursor: pointer;
+}
+#rvNo {
+  width: 74px;
+  padding: 5px 4px 5px 9px;
+  min-height: 30px;
+}
+.rvPos {
+  gap: 6px;
+  color: var(--sub);
+  font-size: 12px;
+}
+.rvPos .mini {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+#rvClock {
+  font:
+    13px ui-monospace,
+    monospace;
+  color: #c7e8fb;
+  margin-left: 3px;
+}
+.rvTools {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #21333e;
+  font-size: 12px;
+  gap: 7px 13px;
+  color: #b8cddc;
+}
+.rvTools label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.rvTools input[type="checkbox"] {
+  accent-color: var(--key);
+  min-height: 13px;
+  cursor: pointer;
+}
+#rvStep {
+  margin-left: auto;
+}
+#rvState {
+  font-size: 12.5px;
+  color: #99dacd;
+  margin: 11px 0 4px;
+  overflow-wrap: anywhere;
+}
+#rvState.warning {
+  color: #ffbf77;
+}
+.rvKeys {
+  font-size: 11.5px;
+  gap: 9px 19px;
+  color: #90a6b8;
+}
+#rvBaseline {
+  border-radius: 8px;
+  padding: 8px;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  color: #d4e5f3;
+}
+#rvRef {
+  width: clamp(115px, 19%, 280px);
+  height: auto;
+  max-height: 120px;
+  object-fit: contain;
+  background: #09111c;
+  border-radius: 6px;
+}
+#rvCompareInfo {
+  flex: 1;
+}
+.rvTabs {
+  display: flex;
+  position: sticky;
+  top: 0;
+  background: #112332;
+  z-index: 3;
+  border-bottom: 1px solid #263c4c;
+}
+.rvTabs button {
+  flex: 1;
+  font-size: 13px;
+  color: #a8bfce;
+  background: none;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 12px 6px;
+}
+.rvTabs button.chosen {
+  color: var(--key);
+  background: #152f36;
+  border-bottom-color: var(--key);
+}
+.rvSetup {
+  margin: 0 15px;
+  padding: 13px 0;
+  display: grid;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.rvSide .row {
+  font-size: 13px;
+}
+.rvSide select {
+  flex: 0 1 62%;
+  font-size: 12.5px;
+}
+.rvPanel {
+  padding: 14px 15px;
+}
+.rvPanel p,
+#rvSummary,
+#rvDetail {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #b0c4d4;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.rvMetrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: stretch;
+  gap: 8px;
+}
+.rvMetrics > div {
+  min-width: 0;
+  padding: 7px 8px;
+  background: #091a27;
+  border: 1px solid #263948;
+  border-radius: 8px;
+}
+.rvMetrics > div > * {
+  display: block;
+  font-size: 12px;
+  color: var(--sub);
+}
+.rvMetrics > div > b {
+  font-size: 23px;
+  color: #e5eef6;
+  font-weight: 620;
+  margin-top: 3px;
+  white-space: nowrap;
+}
+.rvMetrics #rvCount {
+  color: var(--key);
+}
+.rvMetrics #rvCount:not(:empty) {
+  font-size: 21px;
+  line-height: 34px;
+}
+.rvMetrics #rvDiff {
+  font-size: 18px;
+  line-height: 34px;
+}
+.rvMetrics #rvDiff.verbose {
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: normal;
+}
+.rvMetrics input {
+  min-height: 29px;
+  padding: 3px 5px;
+  margin: 4px 0 0;
+  width: 100%;
+  font-size: 15px;
+  color: #eef9ff;
+  border-color: #3c5a6d;
+}
+.rvButtons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.rvButtons button {
+  padding: 5px 7px;
+  flex: 1;
+}
+.rvButtons [aria-pressed="true"] {
+  border-color: #aa8dd3;
+  color: #f1d5ff;
+  background: #2a2a40;
+}
+.rvSide button.wide {
+  width: 100%;
+  margin-top: 10px;
+  font-size: 13px;
+  min-height: 32px;
+}
+#rvCompare {
+  border-color: #3b706b;
+  color: #99edde;
+  background: #102d33;
+}
+#rvMatrix:not(:empty) {
+  padding-top: 11px;
+}
+#rvMatrix > small {
+  display: block;
+  margin: 0 0 3px;
+}
+.rvMR,
+#rvResults button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr minmax(40px, auto);
+  justify-items: start;
+  align-items: center;
+  padding: 7px 2px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 12px;
+}
+.rvMR b {
+  color: var(--key);
+  justify-self: end;
+}
+.rvMR:hover,
+#rvResults button:hover {
+  background: #173543;
+}
+.rvPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0 6px;
+}
+.rvPair label {
+  font-size: 12px;
+  color: var(--sub);
+}
+.rvPair input {
+  width: 100%;
+  margin-top: 4px;
+}
+#rvProgress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  cursor: auto;
+  margin: 12px 0;
+}
+#rvResults button {
+  grid-template-columns: 0.9fr 1.35fr 0.8fr 1fr;
+}
+.rvList {
+  margin-top: 10px;
+  overflow: auto;
+  max-height: 270px;
+  scrollbar-width: thin;
+}
+#rvResults button small {
+  white-space: normal;
+  color: var(--warn);
+}
+.rvNote {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.rvNote > button:first-child {
+  flex: 1;
+  text-align: left;
+  display: grid;
+  justify-content: start;
+  gap: 3px;
+  padding: 10px 4px;
+  white-space: normal;
+  font-size: 12.5px;
+  border: 0;
+  background: none;
+}
+.rvNote strong {
+  color: #9ce6d7;
+}
+@media (max-width: 1150px) {
+  .headops {
+    gap: 6px;
+  }
+  .headops button {
+    padding: 7px;
+  }
+  .rvNav .mini {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .rvLayout {
+    gap: 12px;
+  }
+  .rvPos {
+    gap: 4px;
+  }
+  #rvNo {
+    width: 60px;
+  }
+}
+@media (max-height: 800px) and (min-width: 961px) {
+  dialog.research {
+    padding: 12px 16px;
+  }
+  .rvSub {
+    margin-bottom: 10px;
+  }
+  #rvScreen {
+    height: min(54vh, 36vw);
+  }
+  .rvPanel {
+    padding-top: 11px;
+  }
+  .rvSetup {
+    padding: 9px 0;
+  }
+  .rvPanel p,
+  #rvDetail {
+    margin: 7px 0;
+  }
+}
+@media (max-width: 960px) {
+  .rvLayout {
+    grid-template-columns: 1fr;
+  }
+  .rvSide {
+    max-height: none;
+  }
+  #rvScreen {
+    height: clamp(242px, 48vw, 390px);
+  }
+  .rvTabs {
+    position: static;
+  }
+  .rvPos {
+    gap: 6px;
+  }
+  .rvKeys {
+    display: none;
+  }
+  .rvMetrics #rvCount,
+  .rvMetrics #rvDiff {
+    font-size: 19px;
+  }
+  .rvTools {
+    gap: 6px 9px;
+  }
+  .rvSide .wide {
+    max-width: none;
+  }
+  .duty {
+    gap: 10px;
+  }
+  .dutyBody {
+    padding-left: 10px;
+  }
+  .rvPanel {
+    padding: 12px;
+  }
+  .rvSub {
+    font-size: 11px;
+  }
+  .headops .status {
+    margin-right: auto;
+  }
+  #guide svg {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .duty {
+    margin-bottom: 9px;
+    gap: 7px;
+    padding: 9px;
+    align-items: center;
+  }
+  .dutyFlag {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .dutyFlag i {
+    width: 5px;
+    height: 5px;
+  }
+  .dutyBody {
+    font-size: 12px;
+    flex: 1;
+    padding-left: 8px;
+  }
+  .duty #watch {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+  #dutyText {
+    font-size: 11px;
+  }
+  .headops button {
+    font-size: 12px;
+  }
+  #review {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .transport {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .transport input[type="range"] {
+    min-width: 65px;
+  }
+  .rvNav {
+    gap: 6px;
+    margin-top: 9px;
+  }
+  .rvTools {
+    margin-top: 8px;
+    padding-top: 8px;
+    gap: 5px 9px;
+  }
+  dialog.research {
+    padding: 13px;
+    width: 98vw;
+    max-width: 98vw;
+    max-height: 98dvh;
+  }
+  #rvScreen {
+    height: clamp(176px, 53vw, 338px);
+  }
+  .rvTools .mini,
+  .rvTools select {
+    padding: 5px 7px;
+    font-size: 11.5px;
+  }
+  #rvBaseline {
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  #rvStep {
+    display: none;
+  }
+  .rvSub {
+    gap: 2px;
+  }
+  .rvSide select {
+    font-size: 12px;
+  }
+  .rvMetrics > div {
+    padding: 6px;
+  }
+  .rvNav input[type="range"] {
+    flex: 1 0 90px;
+  }
+  #rvStamp {
+    font-size: 10px;
+    padding: 4px 6px;
+    top: 6px;
+    left: 6px;
+  }
+}
+@media (max-width: 400px) {
+  #review svg,
+  #guide svg {
+    display: none;
+  }
+  .rvPos {
+    margin-left: auto;
+  }
+  #rvClock {
+    font-size: 12px;
+  }
+  .rvButtons button {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+  .headops button {
+    min-width: fit-content;
+  }
+  .transport {
+    gap: 4px;
+  }
+  .rvMetrics #rvDiff {
+    font-size: 16px;
+  }
+}
+
+#rvLab {
+  margin-top: 10px;
+  padding: 10px 0 0;
+  border-top: 1px solid #29404d;
+  font-size: 12.5px;
+}
+#rvLab summary {
+  color: #94dacd;
+  cursor: pointer;
+  font-weight: 580;
+}
+#rvLab[open] summary {
+  margin-bottom: 8px;
+}
+#rvTest {
+  width: 100%;
+  margin: 2px 0;
+  padding: 0;
+  min-height: 22px;
+  accent-color: #c8a6ed;
+}
+#rvTestResult {
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 4px 0;
+  color: #e3d0ff;
+}
+#rvLab p {
+  margin-bottom: 0;
+}
+#rvTestValue {
+  font:
+    13px ui-monospace,
+    monospace;
+}
+@media (max-width: 720px) {
+  .metrics .eyebrow .tag {
+    max-width: 104px;
+    font-size: 10.5px;
+  }
+  .transport #review {
+    flex: 1;
+  }
+  .rvNav input[type="range"] {
+    flex: 1 1 88px;
+  }
+  .rvSide {
+    max-height: none;
+  }
+}
+
+.checkCard {
+  border: 1px solid #2b5d5a;
+  border-radius: 10px;
+  padding: 14px 13px;
+  margin-top: 13px;
+  background: #0f2c32;
+}
+.checkCard b {
+  color: #94e4d1;
+}
+.checkCard p,
+.checkCard label {
+  font-size: 13px;
+  color: #d7e9ef;
+  line-height: 1.65;
+}
+.checkCard select {
+  min-width: 137px;
+  max-width: 57%;
+}
+.checkCard .actions {
+  margin: 10px 0 5px;
+}
+#checkHint {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #afcecb;
+}

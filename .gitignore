@@ -52,3 +52,9 @@ exports/
 tide-engine
 .credentials.yaml
 *.pid
+
+# Local history (SQLite database, sidecars, and backups)
+*.sqlite*
+*.db
+*.db-*
+*.db.*

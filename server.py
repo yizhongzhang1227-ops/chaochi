@@ -1,6 +1,9 @@
 """Loopback-only media analytics. Optional question-only SAIG adapter with a fixed schema."""
 
 import argparse
+import sqlite3
+
+from archive_store import Archive, location
 import json
 import mimetypes
 import re
@@ -17,7 +20,9 @@ from urllib.request import ProxyHandler, build_opener
 import watch_assistant as chat
 from vision import Engine
 
-ROOT = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
+ROOT = (
+    Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
+)
 VERSION = "5.1.1"
 TAG = "chaochi-source-5.1"
 ENGINE = Engine(ROOT / "models")
@@ -33,7 +38,9 @@ class Service(ThreadingHTTPServer):
     request_queue_size = 32
 
     def handle_error(self, *args):
-        if not isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError, TimeoutError)):
+        if not isinstance(
+            sys.exc_info()[1], (BrokenPipeError, ConnectionResetError, TimeoutError)
+        ):
             print("本机请求中断，请在页面中重试。", flush=True)
 
 
@@ -54,14 +61,18 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Permissions-Policy", "camera=(self), microphone=(), geolocation=()")
+        self.send_header(
+            "Permissions-Policy", "camera=(self), microphone=(), geolocation=()"
+        )
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
         )
 
     def send_json(self, data, code=200):
-        body = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
+        body = json.dumps(
+            data, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+        ).encode()
         self.headers_base("application/json; charset=utf-8", len(body), code)
         self.end_headers()
         if self.command != "HEAD":
@@ -97,6 +108,7 @@ class Handler(BaseHTTPRequestHandler):
                     version=VERSION,
                     qa=dict(model=chat.MODEL, configured=chat.READY),
                     ready=ENGINE.ready,
+                    history=bool(getattr(self.server, "archive", None)),
                     error=ENGINE.error,
                     engine=ENGINE.provider,
                     crowd=ENGINE.crowd is not None,
@@ -199,6 +211,26 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             length = 0
+        if url.path.startswith("/api/history/"):
+            if (
+                self.headers.get_content_type() != "application/json"
+                or not 1 <= length <= 200_000
+            ):
+                return self.fail("记录格式或大小不符合要求。", 400)
+            if self.server.archive is None:
+                return self.fail("本机历史库不可用。请检查数据目录权限。", 503)
+            try:
+                request = json.loads(self.rfile.read(length).decode("utf-8"))
+                result = self.server.archive.handle(
+                    url.path.split("/api/history/", 1)[1], request
+                )
+            except sqlite3.IntegrityError:
+                return self.fail("机位名已存在，请换一个名称。", 409)
+            except (ValueError, TypeError, OverflowError, RecursionError):
+                return self.fail("历史记录格式有误，或记录已移除。", 400)
+            except (OSError, sqlite3.Error):
+                return self.fail("本机历史库暂时不可用，请检查磁盘空间和权限。", 503)
+            return self.send_json(result)
         if url.path == "/api/ask":
             if (
                 self.headers.get("X-Tide-Ask") != "explicit"
@@ -269,7 +301,9 @@ class Handler(BaseHTTPRequestHandler):
                     timeout=600,
                 )
                 if r.returncode or not dst.exists():
-                    return self.fail("本机解码器也无法转换。请改用标准 H.264 MP4。", 422)
+                    return self.fail(
+                        "本机解码器也无法转换。请改用标准 H.264 MP4。", 422
+                    )
                 return self.stream_file(dst, "video/mp4")
         except subprocess.TimeoutExpired:
             return self.fail("兼容转换超时", 504)
@@ -290,9 +324,15 @@ def main():
             s = Service((HOST, port), Handler)
         except OSError:
             try:
-                with build_opener(ProxyHandler({})).open(url + "api/status", timeout=2) as f:
+                with build_opener(ProxyHandler({})).open(
+                    url + "api/status", timeout=2
+                ) as f:
                     d = json.load(f)
-                    if d.get("tag") == TAG and d.get("version") == VERSION and not d.get("error"):
+                    if (
+                        d.get("tag") == TAG
+                        and d.get("version") == VERSION
+                        and not d.get("error")
+                    ):
                         print("潮尺正在运行", url, flush=True)
                         if args.open:
                             webbrowser.open(url)
@@ -303,6 +343,11 @@ def main():
         break
     else:
         raise SystemExit("端口不可用，请另选端口。")
+    try:
+        s.archive = Archive(location())
+    except (RuntimeError, OSError, sqlite3.Error):
+        s.archive = None
+        print("SQLite 历史库不可用，检测可继续，记录仅留在本次会话。", flush=True)
     threading.Thread(target=ENGINE.start, daemon=True).start()
     chat.available()
     print("潮尺 5.1 已在本机启动。打开", url, "   按 Control + C 结束。", flush=True)

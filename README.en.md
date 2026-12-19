@@ -4,7 +4,11 @@
 
 Chaochi separates current occupancy from directional crossings. A person who walks in and out adds one entry and one exit, even though the occupancy can return to its initial value. The dashboard supports local video, images, ordered photo sequences and an opt-in camera stream. Its interface is in Simplified Chinese.
 
-## Source release 5.1.1
+## 5.2.0 · SQLite history
+
+Open 本机历史 to browse local sessions, inspect counts and review outcomes, or save camera presets. Aggregates persist locally until removed. The file is unencrypted. No media, filenames, tracks, free-text notes or questions are stored. Use a separate database file via `CHAOCHI_DB` for testing. See [storage and test instructions](HISTORY.md) and [change history](CHANGELOG.md).
+
+## Public source and optional models
 
 Start with your own authorized media. Press Space to play or pause, and F for frame inspection. The public installer fetches the three basic detectors. The advanced counting code is included, but 19 additional research assets and all sample media are excluded. If you already have permission to use those assets, verify all 22 local files with `python setup_models.py --check --full`. Historical research measurements in the guide do not represent the basic configuration. Accuracy within 10% on new views is not guaranteed.
 

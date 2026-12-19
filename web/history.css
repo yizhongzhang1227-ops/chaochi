@@ -1,0 +1,127 @@
+#historyOpen::before,
+.arcBar > b::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #67dbb9;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+#historyOpen.storageError::before {
+  background: #ff8a64;
+}
+.archive {
+  color: #d3e1e9;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.archive p,
+.archive small {
+  color: #a3bcc7;
+  line-height: 1.65;
+}
+.archive h3 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+}
+.arcBar,
+.arcStats {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.arcBar b,
+.arcStats b,
+.arcSession > span:last-child {
+  color: #70e1c1;
+}
+.arcBar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.arcBar input,
+.arcBar select {
+  width: auto;
+  max-width: 220px;
+  color-scheme: dark;
+}
+.arcSession {
+  display: grid;
+  grid-template-columns: minmax(195px, 1.3fr) 1fr 1fr 1fr 52px;
+  gap: 14px;
+  text-align: left;
+  font-size: 13px;
+  width: 100%;
+  height: auto;
+  min-height: 66px;
+  padding: 13px 16px;
+  background: #11212f;
+  margin: 6px 0;
+  white-space: normal;
+  word-break: break-word;
+}
+.arcSession small {
+  display: block;
+  margin-top: 4px;
+}
+.arcStats,
+.arcWarn,
+.arcProfiles {
+  padding: 12px 16px;
+  background: #102d33;
+  border-radius: 10px;
+}
+.arcStats b {
+  font-size: 22px;
+}
+.arcWarn,
+#historyMsg {
+  color: #ffb993;
+}
+.archive .historyScroll {
+  max-height: 244px;
+  overflow: auto;
+  border: 1px solid #284050;
+  border-radius: 8px;
+}
+.archive table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+.archive td,
+.archive th {
+  padding: 8px 12px;
+  border-bottom: 1px solid #203644;
+  font-size: 13px;
+}
+.archive th {
+  background: #152b3b;
+  color: #aec9d6;
+  position: sticky;
+  top: 0;
+}
+@media (max-width: 920px) {
+  .arcSession {
+    grid-template-columns: 1fr 1fr;
+  }
+  .arcSession > span:first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 1370px) {
+  .brand span {
+    display: none;
+  }
+  .headops {
+    gap: 5px;
+  }
+  .headops button {
+    padding: 7px 9px;
+  }
+}

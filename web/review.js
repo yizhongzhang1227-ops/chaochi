@@ -839,6 +839,7 @@
       return;
     }
     book.unshift(row);
+    window.LocalHistory?.check(row);
     showCal(o);
     rememberDraft(o);
     sync(o);

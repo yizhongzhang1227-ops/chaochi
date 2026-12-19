@@ -557,6 +557,7 @@
               issued.push(
                 this.event({
                   kind: "flow",
+                  line: l.id,
                   t: at,
                   label: l.name,
                   dir,

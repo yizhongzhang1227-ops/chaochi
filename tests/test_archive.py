@@ -143,3 +143,22 @@ class HistoryTest(unittest.TestCase):
         ]:
             rows = self.store.handle("list", dict(offset=offset, kind=kind, day=day))
             self.assertEqual(len(rows["rows"]), n)
+
+    def test_previous_schema_keeps_manual_count(self):
+        from archive_store import DDL
+
+        path = self.path.with_name("previous.db")
+        con = sqlite3.connect(path)
+        con.executescript(DDL)
+        con.execute(
+            "INSERT INTO runs VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            (self.key, 1, 1, "video", "fast", "", "{}", 1, 1.5, 5, 1, 1),
+        )
+        con.execute(
+            "INSERT INTO checks VALUES(?,?,?,?,?,?,?,?)",
+            (self.key, 3, 0, "fast", 0.1, 4, 5, None),
+        )
+        con.commit()
+        con.close()
+        row = Archive(path).handle("detail", dict(id=self.key, offset=0))["checks"][0]
+        self.assertEqual((row["actual"], row["reason"]), (5, "待复核"))

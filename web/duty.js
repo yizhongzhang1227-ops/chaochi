@@ -125,6 +125,7 @@
           });
         }
         d.close();
+        window.LocalHistory?.record({force:true});
         $("filter").value = "open";
         eventSignature = "";
         renderEvents();

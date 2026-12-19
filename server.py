@@ -127,6 +127,8 @@ class Handler(BaseHTTPRequestHandler):
             "/index.html",
             "/styles.css",
             "/app.js",
+            "/history.js",
+            "/history.css",
             "/analytics.js",
             "/icon.svg",
             "/report.css",

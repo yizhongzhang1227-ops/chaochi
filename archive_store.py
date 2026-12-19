@@ -161,10 +161,17 @@ class Archive:
         with self.db() as con:
             con.execute("PRAGMA journal_mode=WAL")
             version = con.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1):
+            if version not in (0, 1, 2):
                 raise RuntimeError("Unsupported archive schema")
             if version == 0:
                 con.executescript("BEGIN IMMEDIATE;" + DDL + "COMMIT;")
+            if version < 2:
+                con.execute("BEGIN IMMEDIATE")
+                if con.execute("PRAGMA user_version").fetchone()[0] == 1:
+                    con.execute(
+                        "ALTER TABLE checks ADD COLUMN reason TEXT NOT NULL DEFAULT '待复核'"
+                    )
+                    con.execute("PRAGMA user_version=2")
 
     @contextmanager
     def db(self):
@@ -263,9 +270,11 @@ class Archive:
                 ),
             )
         for c in q["checks"]:
-            obj(c, "frame zone mode at n actual reference")
+            require(type(c) is dict)
+            c = {"reason": "待复核", **c}
+            obj(c, "frame zone mode at n actual reference reason")
             con.execute(
-                "INSERT OR REPLACE INTO checks VALUES(?,?,?,?,?,?,?,?)",
+                "INSERT OR REPLACE INTO checks VALUES(?,?,?,?,?,?,?,?,?)",
                 (
                     key,
                     integer(c["frame"], low=1),
@@ -275,6 +284,21 @@ class Archive:
                     integer(c["n"]),
                     maybe(c["actual"]),
                     maybe(c["reference"]),
+                    member(
+                        c["reason"],
+                        (
+                            "待复核",
+                            "核对一致",
+                            "远处漏检",
+                            "遮挡漏检",
+                            "重复框",
+                            "误检背景",
+                            "区域边界",
+                            "切镜或模糊",
+                            "过线存疑",
+                            "其他",
+                        ),
+                    ),
                 ),
             )
         return {"saved": True, "revision": rev}
@@ -321,7 +345,7 @@ class Archive:
                     "rows": rows[:20],
                     "more": len(rows) > 20,
                     "profiles": profiles,
-                    "schema": 1,
+                    "schema": 2,
                 }
             if action == "detail":
                 obj(q, "id offset")

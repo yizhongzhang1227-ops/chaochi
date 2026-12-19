@@ -263,6 +263,7 @@ function pause() {
   syncPlayer();
 }
 function resetSource(wipe = true) {
+  window.LocalHistory?.source();
   window.FrameReview?.reset();
   videoKey++;
   pause();
@@ -911,6 +912,7 @@ async function capture(src, at, force = false, early = null) {
         engine.event(issue);
       }
     }
+    window.LocalHistory?.record();
     lag = Math.max(0, stampNow() - at);
     if (cutFlag) {
       heatStamp = null;
@@ -1073,6 +1075,7 @@ function recalc() {
     cached = prior;
     lastStamp = at;
     engine.push(prior, at, { still: media.type === "photo" });
+    window.LocalHistory?.record();
     updateUI();
     drawOverlay();
   }
@@ -2019,6 +2022,7 @@ function reviewEvent(i) {
   const keep = () => {
     e.review = $("reviewChoice").value;
     if (e.kind !== "flag") e.note = $("note").value.trim();
+    window.LocalHistory?.review(e);
     eventSignature = "";
     renderEvents();
   };
@@ -2080,6 +2084,7 @@ function manual() {
       else window.FrameReview?.registerLive(r, reg, recordNumber, a.n, savedCuts, savedGaps);
       renderEvents();
       d.close();
+      window.LocalHistory?.review(e);
       toast("已记录，误差 " + a.diff);
     },
   });
@@ -2642,6 +2647,7 @@ new ResizeObserver(() => {
   drawChart();
 }).observe(stage);
 function background() {
+  window.LocalHistory?.record();
   window.FrameReview?.suspend();
   if (media.type === "camera") {
     $("stopCam").click();

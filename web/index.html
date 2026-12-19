@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09161e">
-<title>潮尺 5.1 | 远景与密集客流复核</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/review.css"><link rel="stylesheet" href="/duty.css"><link rel="stylesheet" href="/evidence.css"><link rel="stylesheet" href="/report.css" media="print"></head>
+<title>潮尺 5.1 | 远景与密集客流复核</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/review.css"><link rel="stylesheet" href="/duty.css"><link rel="stylesheet" href="/evidence.css"><link rel="stylesheet" href="/report.css" media="print"><link rel="stylesheet" href="/history.css"></head>
 <body>
 <svg aria-hidden="true" class="symbols"><defs>
 <symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
@@ -19,6 +19,7 @@
 <button id="ask" aria-controls="askPanel" aria-expanded="false" title="向本机值班助手提问"><svg viewBox="0 0 24 24"><path d="M21 11a9 8 0 0 1-9 8H8l-5 3 1-6a8 8 0 0 1-1-5 9 8 0 1 1 18 0ZM8 11h.1m3.9 0h.1m3.9 0h.1" stroke-linecap="round" stroke-width="2"/></svg>值班问答</button>
 <button id="guide" title="从输入到复核，了解每一步"><svg><use href="#doc"/></svg>工作原理</button><button id="info" title="操作说明" aria-label="操作说明"><svg><use href="#help"/></svg></button>
 <button id="camera"><svg><use href="#cam"/></svg>摄像头</button>
+<button id="historyOpen" title="SQLite · 本机自动保存统计，不保存画面">本机历史</button>
 <button id="report"><svg><use href="#doc"/></svg>值班报告</button>
 <button id="big" title="大屏模式" aria-label="全屏"><svg><use href="#expand"/></svg></button>
 <button class="primary" id="open"><svg><use href="#up"/></svg>导入素材</button>
@@ -74,5 +75,5 @@
 </main><aside id="askPanel" hidden aria-label="本机值班问答"></aside></div>
 <dialog id="dialog"></dialog><div id="toast" role="status" hidden></div>
 <div id="printArea"></div>
-<script src="/flow-tools.js"></script><script src="/analytics.js"></script><script src="/review-core.js"></script><script src="/evidence.js"></script><script src="/app.js"></script><script src="/trial.js"></script><script src="/review.js"></script><script src="/duty.js"></script><script src="/questions.js"></script><script src="/assistant.js"></script>
+<script src="/flow-tools.js"></script><script src="/analytics.js"></script><script src="/review-core.js"></script><script src="/evidence.js"></script><script src="/app.js"></script><script src="/history.js"></script><script src="/trial.js"></script><script src="/review.js"></script><script src="/duty.js"></script><script src="/questions.js"></script><script src="/assistant.js"></script>
 </body></html>

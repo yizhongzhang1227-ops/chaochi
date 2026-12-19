@@ -1,5 +1,7 @@
 # 潮尺 Chaochi
 
+[预警复演、测试记录与 AI 使用说明](DEMO.md)
+
 **在本机看清一个区域里有多少人、多少人通过了入口，以及客流怎样变化。**
 
 Chaochi is a local-first pedestrian flow workbench. It processes video, camera frames and image sequences on your computer with ONNX Runtime. The interface is in Simplified Chinese. [English quick start](README.en.md)

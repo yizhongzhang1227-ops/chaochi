@@ -48,3 +48,13 @@ class ModelCitations(unittest.TestCase):
                 self.assertIn(f'id="{link[1:]}"', INDEX)
             elif not link.startswith("https://"):
                 self.assertTrue((ROOT / link).is_file(), link)
+
+    def test_guide(self):
+        guide = (ROOT / "web/guide.html").read_text(encoding="utf-8")
+        targets = re.findall(r'id="paper-(W?\d+)"', guide)
+        citations = re.findall(r'href="#paper-(W?\d+)"', guide)
+        self.assertEqual(len(targets), len(set(targets)))
+        self.assertEqual(set(citations), set(targets))
+        for url in re.findall(r"^  url = \{([^}]+)\}", BIB, flags=re.MULTILINE):
+            self.assertIn(f'href="{url}"', guide)
+        self.assertIn(MODEL, guide)

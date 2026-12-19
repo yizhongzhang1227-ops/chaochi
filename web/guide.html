@@ -4,8 +4,8 @@
 <title>潮尺 5.2｜从街角人流到逐帧复核</title><link rel="stylesheet" href="guide.css">
 </head><body>
 <nav><div class="navin"><a href="#case" class="mark">潮尺 <i>5.2</i></a><div class="links">
-<a href="#case">现场需求</a><a href="#process">工作原理</a><a href="#frame">同帧实验</a><a href="#alert">预警依据</a><a href="#fix">排查误差</a><a href="#talk">现场讲解</a><a href="#ask">值班问答</a><a href="#newCamera">新机位</a></div><button id="print">打印</button></div></nav>
-<main><p class="boundary">以下案例与历史数据来自完整研究环境。公开源码默认启用基础检测，请导入自己的授权视频。样例跳转与增强模型需单独准备对应资源。</p>
+<a href="#case">现场需求</a><a href="#process">工作原理</a><a href="#frame">同帧实验</a><a href="#alert">预警依据</a><a href="#fix">排查误差</a><a href="#talk">现场讲解</a><a href="#ask">值班问答</a><a href="#newCamera">新机位</a><a href="#citations">模型引用</a><a href="#references">文献</a></div><button id="print">打印</button></div></nav>
+<main><p class="boundary interactive">以下案例与历史数据来自完整研究环境。公开源码默认启用基础检测，请导入自己的授权视频。样例跳转与增强模型需单独准备对应资源。</p>
 <section class="sheet" id="case">
 <div class="head"><b>潮尺　/　客流观察与复盘</b><span>01　现场需求</span></div>
 <h1>总人数没变，为什么还要看转角？</h1>
@@ -30,7 +30,7 @@
 </tbody></table>
 <div class="note"><b>拿着这张图可以怎样交接</b><p>“刚才两区合计仍是 80 人。转角从 10 人增到 20 人，等候区少了 10 人。请现场核对，队尾是否已经伸到通行带？稍后再看同一区域，记录人数和实际通行情况。”</p><p>这是一段假设对话。判断工具是否有用，可以计时看值班员定位到变化区域用了多久，再统计每小时有多少提示经复核后被排除。</p></div>
 <p class="boundary">人数、密度、通行人次都只是观察量。单幅图不能证明人群停止、发生危险或已恢复。现场处置由有权限的人员判断。</p>
-<footer><span>Chaochi · 本机分析</span><span>01　/　08</span></footer></section>
+<footer><span>Chaochi · 本机分析</span><span>01　/　10</span></footer></section>
 <section class="sheet" id="process">
 <div class="head"><b>潮尺　/　从输入到输出</b><span>02　工作原理</span></div>
 <h1>一段视频，怎样变成可复核的提示？</h1>
@@ -46,7 +46,7 @@
 <article><em>07</em><div><b>人来验证，再把原因留给下一班</b><p>从事件进入逐帧研究，比对前后画面，逐个点数并核对，记录漏检、重复框或边界问题。导出结果时保留模型值和人工值，原片留在本机。</p></div><aside>得到<br><strong>可查记录</strong></aside></article>
 </div>
 <div class="note"><b>一句话解释为什么进出不等于人数</b><p>假设原来有 20 人。一人进来又离开，最后还有 20 人，但进 1、出 1，净流入为 0。若只画了一条线，其他通道的进出根本没有被记录。</p></div>
-<footer><span>只在当前片段做短时位置关联　·　不做人脸或身份比对</span><span>02　/　08</span></footer></section>
+<footer><span>只在当前片段做短时位置关联　·　不做人脸或身份比对</span><span>02　/　10</span></footer></section>
 <section class="sheet" id="frame">
 <div class="head"><b>潮尺　/　动手做一次对照</b><span>03　同帧实验</span></div>
 <h1>为什么人数会比框多？</h1>
@@ -70,7 +70,7 @@
 <tr><td>原有五种对照</td><td>人体取框底点，头部取中心。</td><td>可试调门槛，修改不会影响主窗。</td></tr>
 </tbody></table>
 <div class="note"><b>先看哪些地方</b><p>点「框选放大复算」，拖出远处人群。比较同一区域的两次估计。待核画面保留数值，暂停自动分级。</p></div>
-<footer><span>演示数据仅用于讲解，公开仓库不包含样例媒体</span><span>03　/　08</span></footer></section>
+<footer><span>演示数据仅用于讲解，公开仓库不包含样例媒体</span><span>03　/　10</span></footer></section>
 <section class="sheet" id="alert">
 <div class="head"><b>潮尺　/　如何读懂提示</b><span>04　预警依据</span></div>
 <h1>看到红色，先核对哪三个条件？</h1>
@@ -92,7 +92,7 @@
 <h2>未来十分钟，能信到什么程度？</h2>
 <p>至少观察 30 秒，且有 6 个有效的五秒段，才显示估计。系统最多回看 150 秒，先找每段中间水平，再看这些水平大致往哪个方向走。若绑定了入口且最近有至少两次通过，变化速度按人数趋势七成、净过线速度三成合成。越往后，变化幅度越收敛。</p>
 <div class="note"><b>可以说“如果最近的变化延续，人数可能继续上升”。</b><p>预测没有看到镜头外即将到达的旅游团，也不知道临时封路与天气。阴影仅表示不同情形下的参考范围。要验证预测，必须在时刻 T 留下预测，到 T 加 10 分钟再与独立计数比较。</p></div>
-<footer><span>示例门槛不得直接当作公安现场标准　·　提示需人工复核</span><span>04　/　08</span></footer></section>
+<footer><span>示例门槛不得直接当作公安现场标准　·　提示需人工复核</span><span>04　/　10</span></footer></section>
 <section class="sheet" id="fix">
 <div class="head"><b>潮尺　/　定位错误</b><span>05　优化顺序</span></div>
 <h1>发现数错，先定位出错的那一步</h1>
@@ -109,7 +109,7 @@
 <h2>5.0.2 历史对照 · 速度和误差 <small>本机实测，原图到页面更新</small></h2>
 <table class="results"><thead><tr><th>固定多尺度精查</th><th>同时达标 / 有人图</th><th>平均相对误差</th><th>第 95 百分位用时</th></tr></thead><tbody><tr><td>街景 B</td><td>272 / 316</td><td>6.93%</td><td>347 ms</td></tr><tr><td>网络密集图 A</td><td>93 / 176</td><td>13.65%</td><td>306 ms</td></tr><tr><td>百人以上</td><td>266 / 390</td><td>10.05%</td><td>598 ms</td></tr><tr><td>头框高度中位数 ≤ 2%</td><td>39 / 63</td><td>11.60%</td><td>646 ms</td></tr><tr><td>新验证密集图</td><td>187 / 321</td><td>11.58%</td><td>678 ms</td></tr><tr><td>新验证 MIAP</td><td>29 / 120</td><td>57.16%</td><td>418 ms</td></tr></tbody></table>
 <p class="boundary">有人图误差为人数差的绝对值除以参考人数，同时达标需误差 ≤ 10% 且 1 秒内显示。前四行是 712 张回归测试中的不同切片，有重叠。末两行为独立验证的 321 张密集图和 120 张 MIAP 图。另有 120 张空场，38 张输出非零候选。待核数计入误差。硬件为 Apple M6，32 GB。不同机位表现差异很大。</p>
-<footer><span>先处理漏检和重复，再优化速度　·　切勿看过答案后再挑模式报分</span><span>05　/　08</span></footer></section>
+<footer><span>先处理漏检和重复，再优化速度　·　切勿看过答案后再挑模式报分</span><span>05　/　10</span></footer></section>
 <section class="sheet" id="talk">
 <div class="head"><b>潮尺　/　本地演示</b><span>06　五分钟演示</span></div>
 <h1>五分钟，演示实时视频与逐帧复核</h1>
@@ -128,7 +128,7 @@
 </div>
 <div class="note"><b>现场还要问的三个问题</b><p>① 哪个转角最容易被队伍占住？可用面积由谁提供？　② 希望提前多久提醒？哪种误报最干扰值班？　③ 从提示到现场复核由谁接手？用什么事实判断已经缓解？</p></div>
 <div class="refs"><b>公开资料</b>　<a href="https://gat.hubei.gov.cn/bmdt/dtyw/202501/t20250112_5499598.shtml">[1] 湖北省公安厅 · 江岸年度回顾</a>　<a href="https://gaj.wuhan.gov.cn/jmzx/gayw/202608/t20260828_2840298.html">[2] 武汉市公安局 · 暑期旅游</a>　<a href="https://gat.hubei.gov.cn/bmdt/dtyw/202602/t20260224_5878750.shtml">[3] 湖北省公安厅 · 江汉路商圈</a><br>订单依据为 SAIG 12 月 18 日手册第 01 题。手册按图片验收，视频为使用者提出的补充验证。仅用获准素材，禁用真实监控。研究记录供人工复核。</div>
-<footer><span>分析结果只供人工核实</span><span>06　/　08</span></footer></section>
+<footer><span>分析结果只供人工核实</span><span>06　/　10</span></footer></section>
 <section class="sheet" id="ask">
 <div class="head"><b>潮尺　/　监控员随时提问</b><span>07　值班问答</span></div>
 <h1>画面变红，为什么只确认到橙档？</h1>
@@ -149,7 +149,7 @@
 <tr><td>交接还有什么待核？</td><td>用「标记待核」登记区域和时刻，在事件里更新核查进度。</td></tr>
 </tbody></table>
 <div class="note"><b>不要在提问中写个人信息或敏感细节</b><p>点击发送或按回车才会提交。文字服务会使用比赛额度。完全离线请选「仅本机」。程序不做人脸或身份比对，不判断个人背景，不自动下达处置指令。</p></div>
-<footer><span>分析结果只供人工核实</span><span>07　/　08</span></footer></section>
+<footer><span>分析结果只供人工核实</span><span>07　/　10</span></footer></section>
 <section class="sheet" id="newCamera">
 <div class="head"><b>潮尺　/　陌生场景</b><span>08　三帧校准</span></div>
 <h1>换了机位，先数哪三帧？</h1>
@@ -172,5 +172,52 @@
 <h2>44 段近垂直俯拍，后 924 帧对照</h2>
 <div class="numbers three"><div><small>未校准的平均误差</small><strong>24.67%</strong></div><div><small>加入核数后的平均误差</small><strong>9.46%</strong></div><div><small>误差 ≤ 10% 的后续帧</small><strong>635 <em>/ 924</em></strong></div></div>
 <p class="boundary">5.0.2 历史对照。高位俯拍模式。每段有 30 张公开序列帧，固定用第 1、5、9 帧标注模拟人工核数。第 10 至 30 帧用于对比。程序不接受校准时沿用原估计。平均值不能替代逐帧达标率。未使用武汉实地监控。</p>
-<footer><span>参考只保存在当前会话　·　更换机位后重新校准</span><span>08　/　08</span></footer></section>
+<footer><span>校准仅沿用当前机位　·　更换机位后重新核数</span><span>08　/　10</span></footer></section>
+<section class="sheet modelSheet" id="citations">
+<div class="head"><b>潮尺　/　5.2.0</b><span>模型与用途</span></div>
+<h1>一个人数估计，来自哪些模型？</h1>
+<p class="modelLead">同一位行人可能同时出现在人体框、头部点位和密度图中，不能直接相加。过线人次单独记录，预警由值班员复核。</p>
+<div class="modelLabel">公开基础版　/　3 个可下载检测器</div>
+<div class="modelLine"><strong>全图与远景</strong><div><b>YOLOX-S</b>　全图定位行人。选择远景增强时，另看六个重叠局部，合并重复框。</div><span><a href="#paper-1">[1]</a> <a href="#paper-W1">[W1]</a></span></div>
+<div class="modelLine"><strong>街景快检</strong><div><b>D-FINE-S Person</b>　检测人体位置，以同机位的连续轨迹统计进出。</div><span><a href="#paper-2">[2]</a> <a href="#paper-W3">[W3]</a></span></div>
+<div class="modelLine"><strong>遮挡优先</strong><div><b>D-FINE nano · INT8</b>　身体被遮挡时，尝试定位可见的头部。</div><span><a href="#paper-2">[2]</a> <a href="#paper-W2">[W2]</a></span></div>
+<div class="modelLabel">本机增强版　/　按画面条件启用</div>
+<div class="modelLine"><strong>区域密度</strong><div><b>ZIP-T</b>　从多个尺度估计人群分布。遮挡较重时可按原比例复算。</div><span><a href="#paper-3">[3]</a> <a href="#paper-W4">[W4]</a></span></div>
+<div class="modelLine"><strong>密集点位</strong><div><b>PET · Awiros 微调版</b>　提供头部候选点，帮助判断密集区域的人数。</div><span><a href="#paper-4">[4]</a> <a href="#paper-W5">[W5]</a></span></div>
+<div class="modelLine"><strong>背景与机位</strong><div><b>DINOv2 ViT-S/14</b>　提取整图及局部特征，辅助判断俯拍视角和误检。</div><span><a href="#paper-5">[5]</a> <a href="#paper-W6">[W6]</a></span></div>
+<div class="modelLine"><strong>异常画面</strong><div><b>TinyCLIP ViT-8M/16</b>　提示插画、座椅等容易被误作人群的纹理。</div><span><a href="#paper-6">[6]</a> <a href="#paper-W7">[W7]</a></span></div>
+<div class="modelLine"><strong>近垂直俯拍</strong><div><b>潮尺 Overhead</b>　用 DroneCrowd 的 38 段开发序列训练密度回归器。[7] 为数据来源。</div><span><a href="#paper-7">[7]</a></span></div>
+<div class="modelLabel">本机计算与可选服务</div>
+<div class="modelLine"><strong>计数与过线</strong><div>潮尺按画面证据融合人数。短时轨迹匹配参考 ByteTrack，只有实际跟踪到的过线才计人次。</div><span><a href="#paper-13">[13]</a></span></div>
+<div class="modelLine"><strong>值班问答</strong><div><b>DeepSeek 1214</b>　SAIG 接口标识为 deepseek-v4.1-flash-1214。在线模式辅助理解问题，人数由本机计算。</div><span><a href="#paper-14">[14]</a></span></div>
+<div class="modelNote">增强版共 22 份文件，含 3 个基础检测器、9 份转换件和 10 份本地训练或拟合参数。稀疏框校准参考 Open Images 与 MIAP <a href="#paper-8">[8]</a> <a href="#paper-9">[9]</a>；密度检查点涉及上海 A/B、UCF-QNRF 和 NWPU-Crowd <a href="#paper-10">[10]</a> <a href="#paper-11">[11]</a> <a href="#paper-12">[12]</a>。模型精度仍需在目标机位测试。</div>
+<footer><span>数字对应文献，W 对应权重　·　<a href="https://github.com/yizhongzhang1227-ops/chaochi/blob/main/CITATIONS.md" target="_blank" rel="noopener noreferrer">逐文件对照表</a></span><span>09　/　10</span></footer></section>
+<section class="sheet modelSheet" id="references">
+<div class="head"><b>潮尺　/　5.2.0</b><span>模型出处与复核依据</span></div>
+<h1>参考文献与权重版本</h1>
+<div class="modelLabel">方法 [1–6]　·　数据 [7–12]　·　跟踪参考 [13]　·　接口实现 [14]</div>
+<div class="paperItem" id="paper-1"><strong>[1]</strong><div>Ge, Z. et al. (2021). <a href="https://arxiv.org/abs/2107.08430" target="_blank" rel="noopener noreferrer">YOLOX: Exceeding YOLO Series in 2021</a>. arXiv:2107.08430.</div></div>
+<div class="paperItem" id="paper-2"><strong>[2]</strong><div>Peng, Y. et al. (2024). <a href="https://arxiv.org/abs/2410.13842" target="_blank" rel="noopener noreferrer">D-FINE: Redefine Regression Task in DETRs as Fine-grained Distribution Refinement</a>. arXiv:2410.13842.</div></div>
+<div class="paperItem" id="paper-3"><strong>[3]</strong><div>Ma, Y. et al. (2025). <a href="https://arxiv.org/abs/2506.19955" target="_blank" rel="noopener noreferrer">ZIP: Scalable Crowd Counting via Zero-Inflated Poisson Modeling</a>. arXiv:2506.19955.</div></div>
+<div class="paperItem" id="paper-4"><strong>[4]</strong><div>Liu, C. et al. (2023). <a href="https://openaccess.thecvf.com/content/ICCV2023/papers/Liu_Point-Query_Quadtree_for_Crowd_Counting_Localization_and_More_ICCV_2023_paper.pdf" target="_blank" rel="noopener noreferrer">Point-Query Quadtree for Crowd Counting, Localization, and More</a>. ICCV.</div></div>
+<div class="paperItem" id="paper-5"><strong>[5]</strong><div>Oquab, M. et al. (2023). <a href="https://arxiv.org/abs/2304.07193" target="_blank" rel="noopener noreferrer">DINOv2: Learning Robust Visual Features without Supervision</a>. arXiv:2304.07193.</div></div>
+<div class="paperItem" id="paper-6"><strong>[6]</strong><div>Wu, K. et al. (2023). <a href="https://arxiv.org/abs/2309.12314" target="_blank" rel="noopener noreferrer">TinyCLIP: CLIP Distillation via Affinity Mimicking and Weight Inheritance</a>. arXiv:2309.12314.</div></div>
+<div class="paperItem" id="paper-7"><strong>[7]</strong><div>Wen, L. et al. (2021). <a href="https://openaccess.thecvf.com/content/CVPR2021/papers/Wen_Detection_Tracking_and_Counting_Meets_Drones_in_Crowds_A_Benchmark_CVPR_2021_paper.pdf" target="_blank" rel="noopener noreferrer">Detection, Tracking, and Counting Meets Drones in Crowds: A Benchmark</a>. CVPR.</div></div>
+<div class="paperItem" id="paper-8"><strong>[8]</strong><div>Kuznetsova, A. et al. (2018). <a href="https://arxiv.org/abs/1811.00982" target="_blank" rel="noopener noreferrer">The Open Images Dataset V4: Unified image classification, object detection, and visual relationship detection at scale</a>. arXiv:1811.00982.</div></div>
+<div class="paperItem" id="paper-9"><strong>[9]</strong><div>Schumann, C. et al. (2021). <a href="https://arxiv.org/abs/2105.02317" target="_blank" rel="noopener noreferrer">A Step Toward More Inclusive People Annotations for Fairness</a>. arXiv:2105.02317.</div></div>
+<div class="paperItem" id="paper-10"><strong>[10]</strong><div>Zhang, Y. et al. (2016). <a href="https://www.cv-foundation.org/openaccess/content_cvpr_2016/html/Zhang_Single-Image_Crowd_Counting_CVPR_2016_paper.html" target="_blank" rel="noopener noreferrer">Single-Image Crowd Counting via Multi-Column Convolutional Neural Network</a>. CVPR.</div></div>
+<div class="paperItem" id="paper-11"><strong>[11]</strong><div>Idrees, H. et al. (2018). <a href="https://arxiv.org/abs/1808.01050" target="_blank" rel="noopener noreferrer">Composition Loss for Counting, Density Map Estimation and Localization in Dense Crowds</a>. arXiv:1808.01050.</div></div>
+<div class="paperItem" id="paper-12"><strong>[12]</strong><div>Wang, Q. et al. (2020). <a href="https://arxiv.org/abs/2001.03360" target="_blank" rel="noopener noreferrer">NWPU-Crowd: A Large-Scale Benchmark for Crowd Counting and Localization</a>. arXiv:2001.03360.</div></div>
+<div class="paperItem" id="paper-13"><strong>[13]</strong><div>Zhang, Y. et al. (2021). <a href="https://arxiv.org/abs/2110.06864" target="_blank" rel="noopener noreferrer">ByteTrack: Multi-Object Tracking by Associating Every Detection Box</a>. arXiv:2110.06864.</div></div>
+<div class="paperItem" id="paper-14"><strong>[14]</strong><div>Chaochi contributors (2026). <a href="https://github.com/yizhongzhang1227-ops/chaochi/blob/be524bdec0d755a0476defbc0717ee7aa3023503/watch_assistant.py" target="_blank" rel="noopener noreferrer">Chaochi 5.2.0 — optional SAIG text adapter (deepseek-v4.1-flash-1214)</a>. GitHub · watch_assistant.py.</div></div>
+<div class="modelLabel">权重来源　/　修订号前 12 位与上游许可</div>
+<div class="paperItem weightItem" id="paper-W1"><strong>[W1]</strong><div>OpenCV Zoo (2022). <a href="https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/object_detection_yolox" target="_blank" rel="noopener noreferrer">YOLOX-S · 2022nov</a></div><code>48b10fa505ae</code><small>Apache-2.0</small></div>
+<div class="paperItem weightItem" id="paper-W2"><strong>[W2]</strong><div>tinylens (2026). <a href="https://huggingface.co/tinylens/head-detector-small/tree/c9ec90d7414daf7e2453577437ccd18dd392ae4d" target="_blank" rel="noopener noreferrer">head-detector-small · D-FINE nano INT8</a></div><code>c9ec90d7414d</code><small>Apache-2.0</small></div>
+<div class="paperItem weightItem" id="paper-W3"><strong>[W3]</strong><div>obendidi (2026). <a href="https://huggingface.co/obendidi/dfine-s-person-ONNX/tree/38fcc5826b3dc72e713dc8b0c1645b18589989ee" target="_blank" rel="noopener noreferrer">dfine-s-person-ONNX · D-FINE-S FP32</a></div><code>38fcc5826b3d</code><small>Apache-2.0</small></div>
+<div class="paperItem weightItem" id="paper-W4"><strong>[W4]</strong><div>Yiming-M (2026). <a href="https://huggingface.co/Yiming-M/ZIP-T/tree/bf86c151d4da95cfa897f027f29d37c31555be98" target="_blank" rel="noopener noreferrer">ZIP-T · SHA / SHB / NWPU / QNRF</a></div><code>bf86c151d4da</code><small>MIT</small></div>
+<div class="paperItem weightItem" id="paper-W5"><strong>[W5]</strong><div>Awiros (2026). <a href="https://huggingface.co/Awiros/crowd-counting-and-localization/tree/b5e482a0108b1a9a1051078141fedc95446eb96b" target="_blank" rel="noopener noreferrer">PET_Finetuned.safetensors</a></div><code>b5e482a0108b</code><small>MIT</small></div>
+<div class="paperItem weightItem" id="paper-W6"><strong>[W6]</strong><div>facebook (2023). <a href="https://huggingface.co/facebook/dinov2-small/tree/ed25f3a31f01632728cabb09d1542f84ab7b0056" target="_blank" rel="noopener noreferrer">dinov2-small · ViT-S/14</a></div><code>ed25f3a31f01</code><small>Apache-2.0</small></div>
+<div class="paperItem weightItem" id="paper-W7"><strong>[W7]</strong><div>wkcn (2024). <a href="https://huggingface.co/wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M/tree/a2a8c6eaa2549ad66eb7c31b85022bf58273a26c" target="_blank" rel="noopener noreferrer">TinyCLIP-ViT-8M-16-Text-3M-YFCC15M</a></div><code>a2a8c6eaa254</code><small>MIT</small></div>
+<p class="paperNote">点击标题查原文。arXiv 年份按首次发布记录。[14] 仅说明项目请求的服务标识。上游许可不覆盖所有数据和衍生参数，本机拟合件限非商业研究。评测结果请查本项目测试记录。</p>
+<footer><span><a href="https://github.com/yizhongzhang1227-ops/chaochi/blob/main/references.bib" target="_blank" rel="noopener noreferrer">BibTeX 引文库</a>　·　<a href="https://github.com/yizhongzhang1227-ops/chaochi/blob/main/models.json" target="_blank" rel="noopener noreferrer">模型清单及 SHA-256</a></span><span>10　/　10</span></footer></section>
 </main><script src="guide.js"></script></body></html>

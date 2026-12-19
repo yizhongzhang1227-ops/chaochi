@@ -1,0 +1,12 @@
+.DS_Store
+*.log
+*.mp4
+*.jpg
+*.png
+*.zip
+node_modules/
+__pycache__/
+test-data/
+.env*
+*.sqlite*
+*.db

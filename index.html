@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>潮尺 · 客流观察台</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./analytics.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body data-project="01">
+    <header>
+      <div class="wrap top">
+        <div class="brand">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m3 15 5-7 6 9 7-12M4 20h16" /></svg
+          ><strong>潮尺</strong><em>CHAOCHI</em>
+        </div>
+        <nav>
+          <a href="references.html" target="_blank" rel="noopener">模型与引用</a
+          ><a
+            href="https://github.com/yizhongzhang1227-ops/chaochi"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub ↗</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1>客流观察台</h1>
+          <p>统计区域人数、进出方向与密度，回看连续图片的客流变化。</p>
+        </div>
+        <div class="btns">
+          <button id="sample">图形演练</button
+          ><button id="pick" class="primary">
+            <span>＋</span> 选择本机图片</button
+          ><input
+            type="file"
+            id="files"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            hidden
+          />
+        </div>
+      </div>
+      <div class="privacy">
+        <div class="lock">本机处理</div>
+        <span
+          >仅限获准使用的静态图片，禁止真实监控。单次最多 90
+          张，识别结果须人工复核。</span
+        >
+      </div>
+      <div id="loader" hidden>
+        <div>
+          <strong id="info" role="status"></strong
+          ><button id="cancel">停止</button>
+        </div>
+        <progress id="meter"></progress>
+      </div>
+      <div id="alert" role="alert" hidden></div>
+      <div class="layout">
+        <div class="work">
+          <section class="viewer">
+            <div class="viewtop">
+              <span class="pill" id="source">图形演练</span
+              ><small id="meta"></small>
+              <div class="views">
+                <button id="heat" aria-pressed="true">密度热图</button
+                ><button id="roi">绘制区域</button
+                ><button id="cross">画进出线</button
+                ><button id="restore">复原</button>
+              </div>
+            </div>
+            <canvas
+              id="screen"
+              width="1320"
+              height="730"
+              aria-label="图像与提示区域"
+            ></canvas>
+            <div class="transport">
+              <button id="back" aria-label="上一张">‹</button
+              ><input
+                type="range"
+                id="slider"
+                min="0"
+                max="0"
+                value="0"
+                aria-label="选择图片"
+              /><button id="next" aria-label="下一张">›</button
+              ><output id="pos"></output><button id="play">连续演练</button>
+            </div>
+            <div class="hint" id="hint"></div>
+            <div id="stats"></div>
+          </section>
+          <section id="log">
+            <div class="between">
+              <h2>进出与密度</h2>
+              <button id="export">导出 JSON ↓</button>
+            </div>
+            <div id="rows"></div>
+            <div id="review">
+              <label
+                >人工复核<select id="verdict">
+                  <option>待复核</option>
+                  <option>保留提示</option>
+                  <option>排除提示</option>
+                  <option>需补充材料</option>
+                </select></label
+              ><button id="save">记录意见</button
+              ><small id="saved" role="status"></small>
+            </div>
+          </section>
+        </div>
+        <aside>
+          <section>
+            <h2>区域与预警</h2>
+            <div class="pair">
+              <label
+                >实际面积 · ㎡<input
+                  id="area"
+                  type="number"
+                  min="1"
+                  max="100000"
+                  value="100" /></label
+              ><label
+                >图片间隔 · 秒<input
+                  id="step"
+                  type="number"
+                  min=".1"
+                  max="12"
+                  step=".1"
+                  value="0.5"
+              /></label>
+            </div>
+            <div class="small">四级分界 · 人 / 100 ㎡</div>
+            <div class="cuts">
+              <label class="yellow"
+                >黄<input
+                  id="yellow"
+                  type="number"
+                  min=".1"
+                  value="8"
+                  step=".1" /></label
+              ><label class="orange"
+                >橙<input
+                  id="orange"
+                  type="number"
+                  min=".2"
+                  step=".1"
+                  value="13" /></label
+              ><label class="red"
+                >红<input id="red" type="number" min=".3" step=".1" value="18"
+              /></label>
+            </div>
+            <p class="explain">
+              低于黄色阈值为蓝级。请按场地实测面积设置，图中面积仅供演练。
+            </p>
+            <button id="apply" class="wide">应用并重新统计</button>
+          </section>
+          <section>
+            <h2>未来 10 分钟</h2>
+            <div id="prediction"></div>
+            <div class="chart" id="chart"></div>
+            <p class="explain">
+              预测依据最近的区域人数变化和过线净流量，区间仅作参考。
+            </p>
+          </section>
+          <section>
+            <h2>图片识别</h2>
+            <label class="line"
+              ><input id="tiles" type="checkbox" />远景分块复查 ·
+              额外四次检测</label
+            >
+            <p class="explain">
+              单张只计当前人数。连续图片按文件名自然排序，视角保持固定，间隔超过
+              1 秒会断开过线轨迹。
+            </p>
+          </section>
+          <section class="about">
+            <div class="between">
+              <h2>当前版本</h2>
+              <small>WEB · 5.2.0</small>
+            </div>
+            <p class="explain">
+              不启用桌面版的
+              D-FINE、ZIP-T、PET、DINOv2、TinyCLIP、俯拍研究模型或文字助手。
+            </p>
+            <a href="references.html" target="_blank" rel="noopener"
+              >模型、权重与适用范围 ↗</a
+            >
+          </section>
+        </aside>
+      </div>
+      <footer>
+        <span>潮尺　/　区域客流与密度预警　·　浏览器版</span
+        ><button id="clear">清空本次记录</button>
+      </footer>
+    </main>
+    <dialog id="confirm">
+      <form method="dialog">
+        <h2>清空本次记录？</h2>
+        <p>将移除本页图片预览和复核结果，原文件保持不变。</p>
+        <div class="btns">
+          <button value="cancel">取消</button
+          ><button class="primary" value="ok">清空</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

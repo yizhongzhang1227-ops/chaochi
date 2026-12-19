@@ -6,6 +6,18 @@ Chaochi is a local-first pedestrian flow workbench. It processes video, camera f
 
 一个人进门后又原路返回，当前人数回到起点，通行记录会留下 **1 进、1 出**。潮尺把这两种统计分开显示，便于复核拥挤时段、出入口和停留情况。
 
+## 模型与引用
+
+[按功能查论文和权重](CITATIONS.md) · [下载 BibTeX](references.bib) · [本机文件与校验值](models.json)
+
+| 版本 | 画面怎样分析 | 依据 |
+| --- | --- | --- |
+| 公开基础版 | YOLOX-S 看全图与远景分块。D-FINE-S 检测行人，量化版 D-FINE nano 检测头部位置。 | [1](CITATIONS.md#ref-1)、[2](CITATIONS.md#ref-2) |
+| 本机增强版 | ZIP-T 估计区域密度，PET 提供头部候选点，DINOv2 和 TinyCLIP 辅助检查背景及画面类型。近垂直画面可使用潮尺自训俯拍模型。 | [3](CITATIONS.md#ref-3)、[4](CITATIONS.md#ref-4)、[5](CITATIONS.md#ref-5)、[6](CITATIONS.md#ref-6)、[7](CITATIONS.md#ref-7) |
+| 可选文字问答 | SAIG 通道标识为 `deepseek-v4.1-flash-1214`。它辅助理解问题，人数由本机视觉分析计算。 | [14 · 接口实现](CITATIONS.md#ref-14) |
+
+在程序中打开「工作原理 → 模型引用」也能查阅。引用编号和权重版本统一见 [CITATIONS.md](CITATIONS.md)。
+
 ## 5.2.0 · 本机历史
 
 点击 **本机历史**，按分析日期和素材类型查询客流、过线、预警、人工复核与研究帧。保存机位配置后可在换片时核对并手动恢复。

@@ -4,6 +4,10 @@
 
 Chaochi separates current occupancy from directional crossings. A person who walks in and out adds one entry and one exit, even though the occupancy can return to its initial value. The dashboard supports local video, images, ordered photo sequences and an opt-in camera stream. Its interface is in Simplified Chinese.
 
+## Models and citations
+
+The default installation uses YOLOX-S and two D-FINE detectors for people and heads. The local research configuration also uses ZIP-T, PET, DINOv2, TinyCLIP and locally fitted components. The optional SAIG text integration does not count people. See the [model and checkpoint index](CITATIONS.md), [BibTeX references](references.bib) and [file hashes](models.json). Numbers identify papers or project documentation. W1–W7 identify upstream weight revisions.
+
 ## 5.2.0 · SQLite history
 
 Open 本机历史 to browse local sessions, inspect counts and review outcomes, or save camera presets. Aggregates persist locally until removed. The file is unencrypted. No media, filenames, tracks, free-text notes or questions are stored. Use a separate database file via `CHAOCHI_DB` for testing. See [storage and test instructions](HISTORY.md) and [change history](CHANGELOG.md).

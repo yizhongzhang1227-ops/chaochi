@@ -38,6 +38,10 @@ const run = (async () => {
     if (phase === "write") {
       await p.locator("#files").setInputFiles(path.resolve(movie));
       await w(() => media.type === "video" && engine.latest && stillValid && !working);
+      await c('[data-panel="alarm"]');
+      await p.fill("#cut0", "3.5");
+      await c('[data-action="applyAlarm"]');
+      assert.equal(await p.evaluate(() => cfg.zones[0].cuts[0]), 3.5);
       await c("#play");
       await w(() => v.currentTime > 3.2);
       await c("#play");
@@ -64,6 +68,14 @@ const run = (async () => {
       assert.equal(await p.locator("#historyOpen").innerText(), "本机历史");
     }
     await history();
+    const alias = "测试机位 " + tag;
+    if (phase === "write") {
+      await p.fill("#presetName", alias);
+      await c("#presetSave");
+      await p.waitForFunction((a) => $("presetList")?.selectedOptions[0]?.textContent === a, alias);
+    } else {
+      await p.selectOption("#presetList", { label: alias });
+    }
     await snap("list");
     await c('[data-session="0"]');
     await w(() => $("backHistory"));
@@ -80,6 +92,20 @@ const run = (async () => {
     await w(() => document.body.innerText.includes("此范围暂无记录"));
     await c("#allHistory");
     await w(() => document.querySelector("[data-session]"));
+    if (phase === "read") {
+      await close();
+      await p.locator("#files").setInputFiles(path.resolve(movie));
+      await w(() => media.type === "video" && engine.latest && stillValid && !working);
+      assert.equal(await p.evaluate(() => cfg.zones[0].cuts[0]), 4);
+      await history();
+      await p.selectOption("#presetList", { label: alias });
+      await c("#presetApply");
+      await c('[data-action="yes"]');
+      await w(() => !d.open && cfg.zones[0].cuts[0] === 3.5);
+      await p.evaluate(() => LocalHistory.flush());
+      await history();
+      assert((await p.locator(".arcSession").first().innerText()).includes(alias));
+    }
     assert.deepEqual(issues, []);
     console.log("PASS", tag, phase, await p.locator(".arcSession").count());
   } catch (e) {

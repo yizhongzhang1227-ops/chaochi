@@ -74,7 +74,7 @@
   });
   function capture({ force = false, event = null, check = null } = {}) {
     const r = engine.latest;
-    if (!r || !kindName[media.type] || media.type === "empty") return;
+    if (!r || (!kindName[media.type] && session?.owner !== engine) || media.type === "empty") return;
     if (media.type === "demo" && engine.nframes === 1 && !force) return;
     if (session?.owner !== engine) {
       const snap = structuredClone(settings());
@@ -180,8 +180,87 @@
   function page(html) {
     modal("本机历史", `<section class="archive">${html}<p role="alert" id="historyMsg"></p></section>`, true);
   }
-  const profilePanel = () => "";
-  function profileButtons() {}
+  const profilePanel = (profiles) => `<div class="arcProfiles">
+  <div class="arcBar"><b>机位配置</b>
+  <input id="presetName" aria-label="新机位名称" placeholder="如 东门一号 · 勿填个人信息" maxlength="24">
+  <button class="mini" id="presetSave" ${!stillValid || drawMode ? "disabled" : ""}>保存当前配置</button>
+  ${
+    profiles.length
+      ? `<select id="presetList" aria-label="已存机位">${profiles.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join("")}</select>
+  <button class="mini primary" id="presetApply" ${!stillValid || drawMode ? "disabled" : ""}>套用机位</button><button class="mini" id="presetRemove">移除机位</button>`
+      : ""
+  }
+  </div><small>保存机位别名、区域、面积标定、计数线、阈值和确认时间。自动使用区域与线的序号，不保存自定义文字。切换素材后请手动套用。</small>
+  </div>`;
+  function profileButtons(profiles) {
+    const chosen = () => profiles[Number($("presetList").value)];
+    on("presetSave", async () => {
+      const name = $("presetName").value.trim();
+      if (!/^[\p{L}\p{N} _·（）()\-]{1,24}$/u.test(name))
+        throw Error("请输入 1 至 24 个字的机位别名，请勿填写个人信息。");
+      const params = settings();
+      $("presetSave").disabled = true;
+      try {
+        await call("profile", { name, settings: params });
+        toast("已保存机位 " + name);
+        await list();
+      } finally {
+        if ($("presetSave")) $("presetSave").disabled = !stillValid;
+      }
+    });
+    on("presetRemove", () => {
+      const { name } = chosen();
+      yesNo(
+        "移除机位配置？",
+        "将删除机位「" + name + "」的预设，不影响原有统计。",
+        "移除预设",
+        async () => {
+          try {
+            await call("remove-profile", { name });
+            await list();
+          } catch (e) {
+            fail(e);
+          }
+        },
+        () => list().catch(fail),
+      );
+    });
+    on("presetApply", () => {
+      const { name, settings: s } = chosen(),
+        key = videoKey;
+      const cal = s.cal ? solveQuad(s.cal.pts, s.cal.w, s.cal.h) : null;
+      if ((s.cal && !cal) || s.zones.some((z) => z.poly && !validPolygon(z.poly)))
+        throw Error("机位形状无效，请重新标定。");
+      yesNo(
+        "核对镜头后套用机位",
+        `请确认当前镜头与「${name}」的角度、裁切和地面尺度一致。将恢复 ${s.zones.length} 个区域、${s.lines.length} 条线，全图分档起点为 ${s.zones[0].cuts.join(" / ")} 人每百平方米。从当前时刻重新统计，旧段保留在历史中。`,
+        "确认并重算",
+        () => {
+          if (!stillValid || key !== videoKey || drawMode) return toast("素材已改变，请重新核对");
+          const zones = s.zones.map((z, i) => ({
+            ...zone(i ? "区域 " + i : "全画面"),
+            ...z,
+            color: zoneColors[i],
+          }));
+          const lines = s.lines.map((l, i) => ({
+            ...gate("入口 " + (i + 1), l.points),
+            flip: l.flip,
+            zone: l.zone === null ? null : zones[l.zone].id,
+          }));
+          changeConfig(() => {
+            cfg = { ...cfg, zones, lines, cal, hold: s.hold, dwell: s.dwell, confirm: s.confirm };
+            zId = zones[0].id;
+            lId = lines[0].id;
+            activeProfile = name;
+            activeGeometry = JSON.stringify(settings());
+          });
+          record({ force: true });
+          toast("已套用 " + name + "，请复核画面与区域边界");
+        },
+        () => list().catch(fail),
+      );
+    });
+  }
   async function list() {
     const turn = ++generation;
     page("<p>正在读取本机记录…</p>");

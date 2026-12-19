@@ -2128,7 +2128,7 @@ function currentReport() {
   if (!r) return null;
   const annotations = engine.events.map(({ snap, markersOnly, ...x }) => ({ ...x, t: num(x.t, 3) }));
   return {
-    version: "5.1.1",
+    version: "5.2.0",
     evidence: RangeView.meta(r),
     sampling: window.DutyOps?.sampling() || null,
     scan: window.FrameReview?.summary() || null,
@@ -2427,7 +2427,7 @@ function inputDialog() {
 function help() {
   if (!isLive()) pause();
   modal(
-    "潮尺 5.1 · 现场操作",
+    "潮尺 5.2 · 现场操作",
     `<div class="help">
  <h3>1　先选素材与机位</h3><p>导入授权视频或同一固定机位的连续照片，或拖入画面。镜头移动、缩放、切换机位都会影响计数。相机必须手动授权，关闭、退出或切到后台即停止。使用摄像头时不读取音频。</p>
  <h3>2　选检测方式</h3><p>导入视频默认“动态估算”，实时计算框和密度。导入单图默认“多尺度精查”，启用头部模型时可见紫色点。点击“计数依据”核对差异。区域人数按位置分配，进出只数有连续轨迹的框。动态模式在判断为近垂直拍摄时会自动使用高位俯拍，也可手动指定。新机位在逐帧研究中保存三次独立核数，后续帧可看校准参考。它并不替换原估计。按“导入素材 → 三图独立自测”逐图核对计数与 1 秒目标。逐帧研究可用“框选放大复算”重新识别局部。</p>

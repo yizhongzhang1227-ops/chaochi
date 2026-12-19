@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>潮尺 5.1｜从街角人流到逐帧复核</title><link rel="stylesheet" href="guide.css">
+<title>潮尺 5.2｜从街角人流到逐帧复核</title><link rel="stylesheet" href="guide.css">
 </head><body>
-<nav><div class="navin"><a href="#case" class="mark">潮尺 <i>5.1</i></a><div class="links">
+<nav><div class="navin"><a href="#case" class="mark">潮尺 <i>5.2</i></a><div class="links">
 <a href="#case">现场需求</a><a href="#process">工作原理</a><a href="#frame">同帧实验</a><a href="#alert">预警依据</a><a href="#fix">排查误差</a><a href="#talk">现场讲解</a><a href="#ask">值班问答</a><a href="#newCamera">新机位</a></div><button id="print">打印</button></div></nav>
 <main><p class="boundary">以下案例与历史数据来自完整研究环境。公开源码默认启用基础检测，请导入自己的授权视频。样例跳转与增强模型需单独准备对应资源。</p>
 <section class="sheet" id="case">
@@ -51,7 +51,7 @@
 <div class="head"><b>潮尺　/　动手做一次对照</b><span>03　同帧实验</span></div>
 <h1>为什么人数会比框多？</h1>
 <p class="intro">打开「换样例 → 涩谷路口 → 逐帧研究」，输入第 3 帧，时间是 00:00.080。先看「动态估算」，点「多尺度精查」，再切「远景增强」重做下面的框数实验。</p>
-<div class="jump interactive"><a data-study="?clip=crossing&amp;frame=3&amp;compare=1" target="_blank" rel="noopener noreferrer">打开第 3 帧，对照 8 种模式 ↗</a><span>需先启动本机潮尺 5.1</span></div>
+<div class="jump interactive"><a data-study="?clip=crossing&amp;frame=3&amp;compare=1" target="_blank" rel="noopener noreferrer">打开第 3 帧，对照 8 种模式 ↗</a><span>需先启动本机潮尺 5.2</span></div>
 <div class="numbers"><div><small>全图加六块局部</small><strong>7 <em>次检测</em></strong></div><div><small>合并后留下</small><strong>282 <em>个候选</em></strong></div><div><small>通过 0.22 门槛</small><strong>73 <em>个框</em></strong></div><div><small>只看全图，同门槛</small><strong>5 <em>个框</em></strong></div></div>
 <div class="experiment trial">
 <div class="overline"><b>同一帧，只改检测门槛</b><span>实测分数重算 · 固定画面和区域</span></div>
@@ -133,7 +133,7 @@
 <div class="head"><b>潮尺　/　监控员随时提问</b><span>07　值班问答</span></div>
 <h1>画面变红，为什么只确认到橙档？</h1>
 <p class="intro">点右上角「值班问答」，或按 / 键。边播放边提问，系统用提问时刻的统计作答。先看回复上方的时间，确认它和你要复核的是同一段。</p>
-<div class="jump interactive"><a data-study="?clip=walk&amp;panel=ask" target="_blank" rel="noopener noreferrer">打开斑马线与值班问答 ↗</a><span>需先启动潮尺 5.1，打开页面不会自动发送提问</span></div>
+<div class="jump interactive"><a data-study="?clip=walk&amp;panel=ask" target="_blank" rel="noopener noreferrer">打开斑马线与值班问答 ↗</a><span>需先启动潮尺 5.2，打开页面不会自动发送提问</span></div>
 <div class="quote">假设某区域连续两秒达到橙档，刚刚触到红档。即时颜色会变红，但红档自己的计时还没有满足条件，已确认等级仍是橙档。问答会同时说明即时读数与持续时间。</div>
 <h2>一句提问怎样变成答案</h2>
 <div class="stages">

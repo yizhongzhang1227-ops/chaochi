@@ -23,8 +23,8 @@ from vision import Engine
 ROOT = (
     Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
 )
-VERSION = "5.1.1"
-TAG = "chaochi-source-5.1"
+VERSION = "5.2.0"
+TAG = "chaochi-source-5.2"
 ENGINE = Engine(ROOT / "models")
 HOST = "127.0.0.1"
 MAX_IMAGE = 28 * 1024 * 1024
@@ -352,7 +352,7 @@ def main():
         print("SQLite 历史库不可用，检测可继续，记录仅留在本次会话。", flush=True)
     threading.Thread(target=ENGINE.start, daemon=True).start()
     chat.available()
-    print("潮尺 5.1 已在本机启动。打开", url, "   按 Control + C 结束。", flush=True)
+    print("潮尺 5.2 已在本机启动。打开", url, "   按 Control + C 结束。", flush=True)
     if args.open:
         threading.Timer(0.5, lambda: webbrowser.open(url)).start()
     try:
